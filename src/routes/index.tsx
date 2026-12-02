@@ -1,6 +1,31 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Building2, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  Bell,
+  BookMarked,
+  BookOpen,
+  Building2,
+  Bus,
+  CalendarDays,
+  CheckSquare,
+  CreditCard,
+  Eye,
+  EyeOff,
+  FileCheck2,
+  Globe,
+  GraduationCap,
+  IdCard,
+  Lock,
+  MessageSquare,
+  Package,
+  Palette,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 import { SCHOOL_TENANTS } from "@/lib/erp-seed";
 import { findSchoolByCode, useErp } from "@/lib/erp-store";
@@ -29,6 +54,25 @@ const ROLES: { id: UserRole; label: string; desc: string; icon: typeof Graduatio
   { id: "student", label: "Student / Parent", desc: "Attendance, Bus, Fees & Diary", icon: GraduationCap },
   { id: "faculty", label: "Faculty", desc: "AM/PM Attendance & Marks", icon: Users },
   { id: "admin", label: "School Admin", desc: "Operations, Fees & Reports", icon: ShieldCheck },
+];
+
+const HOME_ICON_SERVICES = [
+  { label: "AM/PM Attendance", icon: CheckSquare },
+  { label: "Live Bus GPS", icon: Bus },
+  { label: "Fee & Receipts", icon: CreditCard },
+  { label: "Homework Diary", icon: BookOpen },
+  { label: "Report Cards", icon: Award },
+  { label: "Timetable", icon: CalendarDays },
+  { label: "Digital QR ID", icon: IdCard },
+  { label: "Library & Notes", icon: BookMarked },
+  { label: "Practice Quiz", icon: Sparkles },
+  { label: "Hall Tickets", icon: FileCheck2 },
+  { label: "Parent Chat", icon: MessageSquare },
+  { label: "HR & Payroll", icon: Wallet },
+  { label: "Inventory", icon: Package },
+  { label: "White-Label", icon: Palette },
+  { label: "Website CMS", icon: Globe },
+  { label: "Circulars", icon: Bell },
 ];
 
 function LoginPage() {
@@ -74,8 +118,8 @@ function LoginPage() {
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand Showcase Panel */}
       <section className="relative overflow-hidden bg-primary px-6 py-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-primary-foreground/10 blur-3xl" />
+        <div className="pointer-events-none animate-float-slow absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/25 blur-3xl" />
+        <div className="pointer-events-none animate-float-slow absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-primary-foreground/10 blur-3xl" />
 
         <div className="relative flex items-center gap-3">
           <SchoolCrest initials={matchedSchool?.shortName ?? "MF"} size="md" />
@@ -87,12 +131,12 @@ function LoginPage() {
           </div>
         </div>
 
-        <div className="relative my-8 space-y-4 lg:my-0">
+        <div className="relative my-6 space-y-3 animate-fade-up">
           <p className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/12 px-3 py-1 text-xs font-semibold text-brand-gold">
             <Building2 className="h-3.5 w-3.5" />
             White-Label K-10 School Platform
           </p>
-          <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+          <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
             {matchedSchool ? matchedSchool.name : "One App. Every School's Own Identity."}
           </h1>
           <p className="max-w-md text-sm text-primary-foreground/80 sm:text-base">
@@ -102,25 +146,34 @@ function LoginPage() {
           </p>
         </div>
 
-        <div className="relative hidden grid-cols-3 gap-3 border-t border-primary-foreground/15 pt-6 lg:grid">
-          <div>
-            <p className="font-display text-xl font-bold text-brand-gold">AM + PM</p>
-            <p className="text-xs text-primary-foreground/75">Twice-daily attendance</p>
-          </div>
-          <div>
-            <p className="font-display text-xl font-bold text-brand-gold">Live GPS</p>
-            <p className="text-xs text-primary-foreground/75">Bus & route tracking</p>
-          </div>
-          <div>
-            <p className="font-display text-xl font-bold text-brand-gold">3 Portals</p>
-            <p className="text-xs text-primary-foreground/75">Parent, Faculty & Admin</p>
+        {/* Animated Services Icon Grid on Homepage */}
+        <div className="relative space-y-2.5 border-t border-primary-foreground/15 pt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-gold">
+            40+ Integrated School Services
+          </p>
+          <div className="grid grid-cols-4 gap-2">
+            {HOME_ICON_SERVICES.map((svc, idx) => {
+              const Icon = svc.icon;
+              return (
+                <div
+                  key={svc.label}
+                  style={{ animationDelay: `${idx * 35}ms` }}
+                  className="animate-fade-up flex flex-col items-center gap-1.5 rounded-xl bg-primary-foreground/10 p-2.5 text-center backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 hover:bg-primary-foreground/16"
+                >
+                  <Icon className="h-4 w-4 text-brand-gold" />
+                  <span className="line-clamp-1 text-[10px] font-semibold text-primary-foreground/95">
+                    {svc.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Login Form Panel */}
       <section className="flex items-center justify-center px-4 py-8 sm:px-8 lg:p-12">
-        <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        <div className="animate-fade-up w-full max-w-md space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
           <div className="space-y-1 text-center">
             <h2 className="font-display text-2xl font-bold text-foreground">School Portal Sign In</h2>
             <p className="text-sm text-muted-foreground">Enter your School Code and password to continue</p>

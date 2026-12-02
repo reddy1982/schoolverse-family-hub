@@ -2,17 +2,26 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   BookOpen,
+  BookOpenCheck,
   CalendarDays,
   CheckSquare,
   ClipboardList,
+  Clock,
+  FileUp,
   Home,
+  MessageCircleQuestion,
   MessageSquare,
   Send,
   ShieldAlert,
+  Sparkles,
+  TrendingUp,
+  Video,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { FacultyMoreServices } from "@/components/FacultyMoreServices";
+import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,6 +85,21 @@ function FacultyPortal() {
 
   const classStudents = students.filter((s) => s.className === "Class X - A");
   const activeThread = messages.find((m) => m.id === activeThreadId) ?? messages[0];
+
+  const facultyServices: ServiceIconItem[] = [
+    { id: "att", label: "AM/PM Attendance", icon: CheckSquare, tone: "mint", onClick: () => setTab("attendance") },
+    { id: "marks", label: "Marks Entry", icon: ClipboardList, tone: "lavender", onClick: () => { setTab("academics"); setAcadSub("marks"); } },
+    { id: "hw", label: "Homework", icon: BookOpen, tone: "peach", onClick: () => { setTab("academics"); setAcadSub("homework"); } },
+    { id: "tt", label: "Timetable", icon: CalendarDays, tone: "sky", onClick: () => { setTab("academics"); setAcadSub("timetable"); } },
+    { id: "parent", label: "Parent Chat", icon: MessageSquare, tone: "mint", onClick: () => setTab("messages") },
+    { id: "beh", label: "Behavior Logs", icon: ShieldAlert, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "lp", label: "Lesson Planner", icon: BookOpenCheck, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "mat", label: "Study Materials", icon: FileUp, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "dbt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "oc", label: "Online Class", icon: Video, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "quiz", label: "Quiz Creator", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "pay", label: "Punch & Payslip", icon: Wallet, tone: "peach", onClick: () => setTab("alerts") },
+  ];
 
   const handleSaveAttendance = () => {
     saveAttendanceBatch("2026-12-02", attSession, attDraft);
@@ -146,6 +170,8 @@ function FacultyPortal() {
               <p className="text-[11px] text-muted-foreground">Open inbox →</p>
             </button>
           </div>
+
+          <ServiceIconGrid title="All Faculty Services" subtitle="Classroom, LMS & self-service tools" items={facultyServices} />
 
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <div className="flex items-center justify-between">

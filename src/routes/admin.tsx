@@ -2,19 +2,29 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bell,
+  BookMarked,
   BookOpen,
+  Bus,
   CreditCard,
+  FileCheck2,
+  Globe,
   Home,
+  Package,
+  Palette,
   Plus,
+  ReceiptText,
   Search,
+  ShieldCheck,
   UserPlus,
   Users,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminCircularsPermissionsView, AdminFinanceTransportView } from "@/components/AdminViews";
 import { AdminMoreServices } from "@/components/AdminMoreServices";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
+import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatINR } from "@/lib/erp-seed";
@@ -57,6 +67,21 @@ function AdminPortal() {
   const totalPending = students.reduce((s, x) => s + x.feePending, 0);
   const filteredStudents = students.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()) || s.admissionNo.toLowerCase().includes(query.toLowerCase()));
   const filteredStaff = staff.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()) || s.subject.toLowerCase().includes(query.toLowerCase()));
+
+  const adminServices: ServiceIconItem[] = [
+    { id: "stu", label: "Students", icon: Users, tone: "mint", onClick: () => { setTab("people"); setPeopleSub("students"); } },
+    { id: "stf", label: "Faculty & HR", icon: Wallet, tone: "peach", onClick: () => { setTab("people"); setPeopleSub("staff"); } },
+    { id: "adm", label: "Admissions", icon: UserPlus, tone: "sky", onClick: () => { setTab("people"); setPeopleSub("admissions"); } },
+    { id: "fee", label: "Fees & Dues", icon: CreditCard, tone: "lavender", onClick: () => setTab("finance") },
+    { id: "bus", label: "Bus & Fleet", icon: Bus, tone: "mint", onClick: () => setTab("finance") },
+    { id: "att", label: "Attendance", icon: BookOpen, tone: "sky", onClick: () => setTab("academics") },
+    { id: "brand", label: "White-Label", icon: Palette, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "tc", label: "TC & Hall Tkt", icon: FileCheck2, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "rbac", label: "RBAC & CMS", icon: ShieldCheck, tone: "peach", onClick: () => setTab("alerts") },
+  ];
 
   const handleAddStudent = (e: FormEvent) => {
     e.preventDefault();
@@ -122,6 +147,8 @@ function AdminPortal() {
               <p className="text-[11px] text-muted-foreground">Collect now →</p>
             </button>
           </div>
+
+          <ServiceIconGrid title="All Admin Services" subtitle="Executive school operations at one tap" items={adminServices} />
 
           <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
             <div className="rounded-2xl border border-border bg-surface p-5">

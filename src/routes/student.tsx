@@ -3,17 +3,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Award,
   Bell,
+  BookMarked,
   BookOpen,
   Bus,
+  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   CreditCard,
   Download,
+  FileCheck2,
+  HelpCircle,
   Home,
+  IdCard,
+  MessageCircleQuestion,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
+import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { StudentAttendanceView, StudentBusView, StudentFeesView } from "@/components/StudentViews";
 import { StudentMoreServices } from "@/components/StudentMoreServices";
 import { Button } from "@/components/ui/button";
@@ -58,6 +66,21 @@ function StudentPortal() {
   const totalMarks = childResult.subjects.reduce((sum, s) => sum + s.marks, 0);
   const maxMarks = childResult.subjects.reduce((sum, s) => sum + s.maxMarks, 0);
   const pct = maxMarks > 0 ? ((totalMarks / maxMarks) * 100).toFixed(1) : "0.0";
+
+  const homeServices: ServiceIconItem[] = [
+    { id: "att", label: "AM/PM Attendance", icon: CalendarCheck, tone: "mint", onClick: () => { setTab("academics"); setSubView("attendance"); } },
+    { id: "bus", label: "Live Bus GPS", icon: Bus, tone: "sky", onClick: () => { setTab("bus"); setBusFeeTab("bus"); } },
+    { id: "fees", label: "Fees & Receipts", icon: CreditCard, tone: "peach", onClick: () => { setTab("bus"); setBusFeeTab("fees"); } },
+    { id: "diary", label: "Homework Diary", icon: BookOpen, tone: "lavender", onClick: () => { setTab("academics"); setSubView("diary"); } },
+    { id: "results", label: "Report Cards", icon: Award, tone: "mint", onClick: () => { setTab("academics"); setSubView("results"); } },
+    { id: "tt", label: "Timetable", icon: CalendarDays, tone: "sky", onClick: () => setTab("timetable") },
+    { id: "id", label: "Digital QR ID", icon: IdCard, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "leave", label: "Leave Request", icon: CalendarCheck, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "hall", label: "Hall Ticket & Help", icon: FileCheck2, tone: "peach", onClick: () => setTab("alerts") },
+  ];
 
   const siblingSwitcher = (
     <div className="flex items-center gap-1 rounded-full bg-primary-foreground/15 p-1 lg:bg-secondary">
@@ -154,6 +177,8 @@ function StudentPortal() {
               <p className="mt-0.5 text-[11px] text-muted-foreground">Track Route 04 →</p>
             </button>
           </div>
+
+          <ServiceIconGrid title="All Student & Parent Services" subtitle="Tap any icon to open instantly" items={homeServices} />
 
           {/* Today's Timetable & Latest Notices */}
           <div className="grid gap-4 lg:grid-cols-2">

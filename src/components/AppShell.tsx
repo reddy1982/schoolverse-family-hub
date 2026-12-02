@@ -128,7 +128,9 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 lg:px-6 lg:py-6">{children}</main>
+        <main key={activeTab} className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 lg:px-6 lg:py-6 animate-fade-up">
+          {children}
+        </main>
       </div>
 
       {/* Mobile Bottom Navigation */}
