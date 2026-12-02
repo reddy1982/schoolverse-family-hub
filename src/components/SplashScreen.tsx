@@ -6,10 +6,11 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       onClick={onFinish}
       role="button"
       tabIndex={0}
+      aria-label="Skip splash screen and continue to login"
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") onFinish();
       }}
-      className="relative flex min-h-screen cursor-pointer flex-col items-center justify-between overflow-hidden bg-primary px-6 py-10 text-primary-foreground select-none"
+      className="relative flex min-h-dvh cursor-pointer flex-col items-center justify-between overflow-hidden bg-primary px-6 py-10 text-primary-foreground select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
     >
       {/* Ambient glowing orbs */}
       <div className="pointer-events-none animate-float-slow absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/20 blur-3xl" />

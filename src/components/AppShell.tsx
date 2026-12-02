@@ -38,9 +38,9 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:justify-between bg-sidebar text-sidebar-foreground border-r border-sidebar-border p-4 sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:flex-col lg:justify-between bg-sidebar text-sidebar-foreground border-r border-sidebar-border p-4 sticky top-0 h-dvh">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2 pt-1">
             <SchoolCrest initials={school.shortName} size="md" />
@@ -57,9 +57,10 @@ export function AppShell({
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => onTabChange(item.id)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                    "flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                     active
                       ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
                       : "text-sidebar-foreground/85 hover:bg-sidebar-accent",
@@ -115,7 +116,7 @@ export function AppShell({
                 type="button"
                 onClick={() => onTabChange("alerts")}
                 aria-label="Notifications"
-                className="relative grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/12 text-primary-foreground hover:bg-primary-foreground/20 lg:bg-secondary lg:text-foreground lg:hover:bg-accent"
+                className="relative grid min-h-11 min-w-11 place-items-center rounded-full bg-primary-foreground/12 text-primary-foreground hover:bg-primary-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold lg:bg-secondary lg:text-foreground lg:hover:bg-accent"
               >
                 <Bell className="h-4 w-4" />
                 {notices.length > 0 && (
@@ -129,7 +130,7 @@ export function AppShell({
                 onClick={handleLogout}
                 aria-label="Logout"
                 title="Logout / Switch School"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-destructive/90 px-3 text-xs font-semibold text-destructive-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-95"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-destructive/90 px-3 text-xs font-semibold text-destructive-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Logout</span>
@@ -156,9 +157,10 @@ export function AppShell({
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => onTabChange(item.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors",
+                  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground",
                 )}
               >

@@ -89,6 +89,7 @@ interface ErpContextValue extends ErpDataState {
   addStudent: (student: Omit<StudentProfile, "id" | "attendancePct" | "feePaid" | "status">) => void;
   addStaff: (member: Omit<StaffMember, "id" | "status">) => void;
   addAdmission: (enquiry: Omit<AdmissionEnquiry, "id" | "date" | "stage">) => void;
+  advanceAdmissionStage: (id: string) => void;
   addNotice: (notice: Omit<NoticeItem, "id" | "date">) => void;
   togglePermission: (role: RolePermission["role"], key: keyof Omit<RolePermission, "role">) => void;
 }
@@ -264,6 +265,18 @@ export function ErpProvider({ children }: { children: ReactNode }) {
       admissions: [{ ...enquiry, id: `adm-${Date.now()}`, stage: "Enquiry", date: "02 Dec 2026" }, ...prev.admissions],
     }));
 
+  const advanceAdmissionStage = (id: string) => {
+    const order: AdmissionEnquiry["stage"][] = ["Enquiry", "Application", "Shortlisted", "Admitted"];
+    setState((prev) => ({
+      ...prev,
+      admissions: prev.admissions.map((a) => {
+        if (a.id !== id) return a;
+        const nextIdx = Math.min(order.length - 1, order.indexOf(a.stage) + 1);
+        return { ...a, stage: order[nextIdx] ?? "Admitted" };
+      }),
+    }));
+  };
+
   const addNotice = (notice: Omit<NoticeItem, "id" | "date">) =>
     setState((prev) => ({
       ...prev,
@@ -295,6 +308,7 @@ export function ErpProvider({ children }: { children: ReactNode }) {
         addStudent,
         addStaff,
         addAdmission,
+        advanceAdmissionStage,
         addNotice,
         togglePermission,
       }}

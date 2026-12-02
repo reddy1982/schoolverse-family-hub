@@ -43,6 +43,8 @@ export function AdminMoreServices({
   };
   const [leaves, setLeaves] = useState<LeaveRequestItem[]>(INITIAL_LEAVES);
   const [expenses, setExpenses] = useState<ExpenseEntry[]>(INITIAL_EXPENSES);
+  const [books, setBooks] = useState(INITIAL_LIBRARY_BOOKS);
+  const [inventory, setInventory] = useState(INITIAL_INVENTORY);
   const [expTitle, setExpTitle] = useState("");
   const [expAmount, setExpAmount] = useState("");
   const [cmsHero, setCmsHero] = useState(`Welcome to ${school.name} — Admissions Open 2026–27`);
@@ -168,8 +170,8 @@ export function AdminMoreServices({
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleAddExpense} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Record Daily Expense</h3>
-            <Input value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="Expense description" required />
-            <Input type="number" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="Amount (₹)" required />
+            <Input aria-label="Expense description" value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="Expense description" required />
+            <Input aria-label="Expense amount in rupees" type="number" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="Amount (₹)" required />
             <Button type="submit" className="w-full rounded-xl">Add to Accounts Ledger</Button>
           </form>
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
@@ -190,12 +192,32 @@ export function AdminMoreServices({
       {active === "library" && (
         <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
           <h3 className="font-display text-base font-bold">Library Catalog & Issue Desk</h3>
-          {INITIAL_LIBRARY_BOOKS.map((b) => (
-            <div key={b.id} className="flex items-center justify-between rounded-xl border border-border p-3 text-sm">
+          {books.map((b) => (
+            <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
               <div><p className="font-semibold">{b.title}</p><p className="text-xs text-muted-foreground">ISBN {b.isbn} • {b.issuedTo ? `Issued to ${b.issuedTo}` : "In Shelf"}</p></div>
-              <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", b.fine > 0 ? "bg-destructive/10 text-destructive" : "bg-kpi-mint text-status-present")}>
-                {b.fine > 0 ? `Fine ₹${b.fine}` : b.status}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", b.fine > 0 ? "bg-destructive/10 text-destructive" : "bg-kpi-mint text-status-present")}>
+                  {b.fine > 0 ? `Fine ₹${b.fine}` : b.status}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setBooks((prev) =>
+                      prev.map((x) =>
+                        x.id === b.id
+                          ? x.status === "Issued"
+                            ? { id: x.id, isbn: x.isbn, title: x.title, author: x.author, status: "Available" as const, fine: 0 }
+                            : { ...x, status: "Issued", issuedTo: "Aditya Rao", dueDate: "16 Dec 2026" }
+                          : x,
+                      ),
+                    );
+                    toast.success(b.status === "Issued" ? `Returned "${b.title}"` : `Issued "${b.title}" to Aditya Rao`);
+                  }}
+                >
+                  {b.status === "Issued" ? "Return" : "Issue"}
+                </Button>
+              </div>
             </div>
           ))}
         </div>
@@ -204,12 +226,24 @@ export function AdminMoreServices({
       {active === "inventory" && (
         <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
           <h3 className="font-display text-base font-bold">Campus Inventory & Assets</h3>
-          {INITIAL_INVENTORY.map((item) => (
-            <div key={item.id} className="flex items-center justify-between rounded-xl border border-border p-3 text-sm">
+          {inventory.map((item) => (
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
               <div><p className="font-semibold">{item.name}</p><p className="text-xs text-muted-foreground">{item.category}</p></div>
-              <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", item.stock < item.minStock ? "bg-destructive/10 text-destructive" : "bg-kpi-mint text-status-present")}>
-                {item.stock} {item.unit} {item.stock < item.minStock ? "(Low)" : ""}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", item.stock < item.minStock ? "bg-destructive/10 text-destructive" : "bg-kpi-mint text-status-present")}>
+                  {item.stock} {item.unit} {item.stock < item.minStock ? "(Low)" : ""}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setInventory((prev) => prev.map((x) => (x.id === item.id ? { ...x, stock: x.stock + 10 } : x)));
+                    toast.success(`Restocked +10 ${item.unit} of ${item.name}`);
+                  }}
+                >
+                  +10 Restock
+                </Button>
+              </div>
             </div>
           ))}
         </div>
@@ -218,7 +252,7 @@ export function AdminMoreServices({
       {active === "tc" && (
         <div className="rounded-2xl border border-border bg-surface p-5 space-y-3 max-w-lg">
           <h3 className="font-display text-base font-bold">Transfer Certificate (TC) & Hall Tickets</h3>
-          <select value={tcStudent} onChange={(e) => setTcStudent(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <select aria-label="Select student for Transfer Certificate" value={tcStudent} onChange={(e) => setTcStudent(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
             {students.map((s) => <option key={s.id} value={s.name}>{s.name} ({s.className})</option>)}
           </select>
           <div className="flex gap-2">
@@ -231,7 +265,7 @@ export function AdminMoreServices({
       {active === "cms" && (
         <div className="rounded-2xl border border-border bg-surface p-5 space-y-3 max-w-xl">
           <h3 className="font-display text-base font-bold">Public School Website CMS</h3>
-          <Input value={cmsHero} onChange={(e) => setCmsHero(e.target.value)} />
+          <Input aria-label="Public website headline" value={cmsHero} onChange={(e) => setCmsHero(e.target.value)} />
           <Button onClick={() => toast.success("Public school website updated!")}>Publish Website Changes</Button>
         </div>
       )}

@@ -54,7 +54,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 function AdminPortal() {
-  const { school, students, staff, admissions, results, addStudent, addAdmission } = useErp();
+  const { school, students, staff, admissions, results, addStudent, addAdmission, advanceAdmissionStage } = useErp();
   const [tab, setTab] = useState("home");
   const [peopleSub, setPeopleSub] = useState<"students" | "staff" | "admissions">("students");
   const [moreSvc, setMoreSvc] = useState<AdminServiceId>("branding");
@@ -213,15 +213,15 @@ function AdminPortal() {
             </div>
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or ID..." className="pl-9" />
+              <Input aria-label="Search students or staff" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or ID..." className="pl-9" />
             </div>
           </div>
 
           {peopleSub === "students" && (
             <div className="space-y-4">
               <form onSubmit={handleAddStudent} className="flex flex-wrap gap-2 rounded-2xl border border-border bg-surface p-4">
-                <Input value={newStuName} onChange={(e) => setNewStuName(e.target.value)} placeholder="New student full name" className="flex-1 min-w-[180px]" required />
-                <Input value={newStuClass} onChange={(e) => setNewStuClass(e.target.value)} placeholder="Class" className="w-36" />
+                <Input aria-label="New student full name" value={newStuName} onChange={(e) => setNewStuName(e.target.value)} placeholder="New student full name" className="flex-1 min-w-[180px]" required />
+                <Input aria-label="New student class" value={newStuClass} onChange={(e) => setNewStuClass(e.target.value)} placeholder="Class" className="w-36" />
                 <Button type="submit"><UserPlus className="mr-1.5 h-4 w-4" /> Add Student</Button>
               </form>
               <div className="grid gap-3 md:grid-cols-2">
@@ -259,18 +259,32 @@ function AdminPortal() {
           {peopleSub === "admissions" && (
             <div className="space-y-4">
               <form onSubmit={handleAddEnquiry} className="flex flex-wrap gap-2 rounded-2xl border border-border bg-surface p-4">
-                <Input value={newEnqName} onChange={(e) => setNewEnqName(e.target.value)} placeholder="Applicant student name" className="flex-1 min-w-[160px]" required />
-                <Input value={newEnqParent} onChange={(e) => setNewEnqParent(e.target.value)} placeholder="Parent name" className="flex-1 min-w-[160px]" required />
+                <Input aria-label="Applicant student name" value={newEnqName} onChange={(e) => setNewEnqName(e.target.value)} placeholder="Applicant student name" className="flex-1 min-w-[160px]" required />
+                <Input aria-label="Applicant parent name" value={newEnqParent} onChange={(e) => setNewEnqParent(e.target.value)} placeholder="Parent name" className="flex-1 min-w-[160px]" required />
                 <Button type="submit"><Plus className="mr-1.5 h-4 w-4" /> New Enquiry</Button>
               </form>
               <div className="grid gap-3 md:grid-cols-2">
                 {admissions.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between rounded-2xl border border-border bg-surface p-4">
+                  <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface p-4">
                     <div>
                       <p className="font-display text-sm font-bold">{a.studentName} ({a.applyingClass})</p>
                       <p className="text-xs text-muted-foreground">{a.parentName} • {a.phone}</p>
                     </div>
-                    <span className="rounded-full bg-kpi-sky px-2.5 py-0.5 text-xs font-semibold text-primary">{a.stage}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-kpi-sky px-2.5 py-0.5 text-xs font-semibold text-primary">{a.stage}</span>
+                      {a.stage !== "Admitted" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            advanceAdmissionStage(a.id);
+                            toast.success(`Advanced ${a.studentName} to next admission stage`);
+                          }}
+                        >
+                          Advance
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

@@ -83,7 +83,7 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between bg-background px-4 py-8">
+    <main className="flex min-h-dvh flex-col items-center justify-between bg-background px-4 py-8">
       <div />
       <div className="animate-fade-up w-full max-w-md space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex flex-col items-center gap-2.5 text-center">
@@ -107,13 +107,11 @@ function LoginPage() {
                 className="h-11 font-semibold uppercase tracking-wider"
                 autoComplete="organization"
               />
-              {matchedSchool ? (
-                <p className="text-xs font-medium text-status-present">
-                  Loaded: {matchedSchool.name} ({matchedSchool.accentLabel})
-                </p>
-              ) : (
-                <p className="text-xs text-muted-foreground">Try MERLIN01, OAK02, or SUN03</p>
-              )}
+              <p aria-live="polite" className={cn("text-xs font-medium", matchedSchool ? "text-status-present" : "text-muted-foreground")}>
+                {matchedSchool
+                  ? `Loaded: ${matchedSchool.name} (${matchedSchool.accentLabel})`
+                  : "Try MERLIN01, OAK02, or SUN03"}
+              </p>
             </div>
 
             <div className="space-y-1.5">
@@ -165,7 +163,11 @@ function LoginPage() {
               </div>
             </div>
 
-            {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">{error}</p>}
+            {error && (
+              <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+                {error}
+              </p>
+            )}
 
             <Button type="submit" className="h-11 w-full rounded-xl text-sm font-semibold">
               Sign In to {matchedSchool?.shortName ?? "Portal"}
@@ -200,6 +202,6 @@ function LoginPage() {
       <p className="pt-6 text-center text-xs font-medium text-muted-foreground">
         Powered by <span className="font-display font-bold text-primary">Merlinflow Technologies Pvt Ltd</span>
       </p>
-    </div>
+    </main>
   );
 }

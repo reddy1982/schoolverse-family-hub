@@ -99,6 +99,7 @@ export function FacultyMoreServices({
               </div>
               <input
                 type="range"
+                aria-label={`${lp.unit} completion percentage`}
                 min={0}
                 max={100}
                 value={lp.progress}
@@ -117,7 +118,7 @@ export function FacultyMoreServices({
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleUploadMat} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Upload Notes / Worksheet</h3>
-            <Input value={matTitle} onChange={(e) => setMatTitle(e.target.value)} placeholder="e.g. Chapter 5 Revision Notes PDF" required />
+            <Input aria-label="Study material title" value={matTitle} onChange={(e) => setMatTitle(e.target.value)} placeholder="e.g. Chapter 5 Revision Notes PDF" required />
             <Button type="submit" className="w-full rounded-xl">Publish Resource</Button>
           </form>
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
@@ -147,6 +148,7 @@ export function FacultyMoreServices({
               ) : (
                 <div className="flex gap-2">
                   <Input
+                    aria-label={`Reply to ${d.studentName}`}
                     value={replyDraft[d.id] ?? ""}
                     onChange={(e) => setReplyDraft((p) => ({ ...p, [d.id]: e.target.value }))}
                     placeholder="Write explanation..."
@@ -195,7 +197,7 @@ export function FacultyMoreServices({
           className="rounded-2xl border border-border bg-surface p-5 space-y-3 max-w-lg"
         >
           <h3 className="font-display text-base font-bold">Question Bank & Quiz Creator</h3>
-          <Input value={quizTitle} onChange={(e) => setQuizTitle(e.target.value)} placeholder="Quiz title (e.g. Unit 4 MCQ Test)" required />
+          <Input aria-label="Quiz title" value={quizTitle} onChange={(e) => setQuizTitle(e.target.value)} placeholder="Quiz title (e.g. Unit 4 MCQ Test)" required />
           <Button type="submit" className="rounded-xl">Create & Publish Quiz</Button>
         </form>
       )}
@@ -233,9 +235,9 @@ export function FacultyMoreServices({
             className="rounded-2xl border border-border bg-surface p-5 space-y-2.5"
           >
             <h3 className="font-display text-base font-bold">Apply Leave & Substitute</h3>
-            <Input value={leaveDate} onChange={(e) => setLeaveDate(e.target.value)} placeholder="Date" />
-            <Input value={leaveSub} onChange={(e) => setLeaveSub(e.target.value)} placeholder="Suggested substitute teacher" />
-            <Input value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Reason..." required />
+            <Input aria-label="Faculty leave date" value={leaveDate} onChange={(e) => setLeaveDate(e.target.value)} placeholder="Date" />
+            <Input aria-label="Suggested substitute teacher" value={leaveSub} onChange={(e) => setLeaveSub(e.target.value)} placeholder="Suggested substitute teacher" />
+            <Input aria-label="Faculty leave reason" value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Reason..." required />
             <Button type="submit" size="sm" className="w-full">Submit Leave</Button>
           </form>
         </div>

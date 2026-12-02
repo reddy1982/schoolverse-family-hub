@@ -143,8 +143,8 @@ export function StudentMoreServices({
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleLeave} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Apply for Student Leave</h3>
-            <Input value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} placeholder="Leave date" />
-            <Input value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Reason for leave..." required />
+            <Input aria-label="Leave date" value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} placeholder="Leave date" />
+            <Input aria-label="Reason for leave" value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Reason for leave..." required />
             <Button type="submit" className="w-full rounded-xl">Submit Leave Request</Button>
           </form>
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
@@ -172,7 +172,7 @@ export function StudentMoreServices({
                   <p className="text-sm font-semibold">{m.title}</p>
                   <p className="text-xs text-muted-foreground">{m.subject} • {m.type} • {m.uploadedBy}</p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => toast.info(`Opening ${m.title}`)}>
+                <Button size="sm" variant="outline" aria-label={`Download ${m.title}`} onClick={() => toast.info(`Opening ${m.title}`)}>
                   <Download className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -199,7 +199,7 @@ export function StudentMoreServices({
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleDoubt} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Ask a Subject Teacher</h3>
-            <Input value={doubtQ} onChange={(e) => setDoubtQ(e.target.value)} placeholder="Type your question..." required />
+            <Input aria-label="Doubt question" value={doubtQ} onChange={(e) => setDoubtQ(e.target.value)} placeholder="Type your question..." required />
             <Button type="submit" className="w-full rounded-xl">Submit Doubt</Button>
           </form>
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
@@ -274,7 +274,7 @@ export function StudentMoreServices({
         <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleGrievance} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Parent Feedback & Complaints</h3>
-            <Input value={grievanceSub} onChange={(e) => setGrievanceSub(e.target.value)} placeholder="Describe your feedback or concern..." required />
+            <Input aria-label="Feedback or complaint details" value={grievanceSub} onChange={(e) => setGrievanceSub(e.target.value)} placeholder="Describe your feedback or concern..." required />
             <Button type="submit" className="w-full rounded-xl">Submit to Principal</Button>
           </form>
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
