@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminCircularsPermissionsView, AdminFinanceTransportView } from "@/components/AdminViews";
+import { AdminMoreServices } from "@/components/AdminMoreServices";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "people", label: "People", icon: Users },
   { id: "academics", label: "Att. & Exams", icon: BookOpen },
   { id: "finance", label: "Fees & Bus", icon: CreditCard },
-  { id: "alerts", label: "Circulars", icon: Bell },
+  { id: "alerts", label: "All Services", icon: Bell },
 ];
 
 function AdminPortal() {
@@ -274,7 +275,12 @@ function AdminPortal() {
       )}
 
       {tab === "finance" && <AdminFinanceTransportView />}
-      {tab === "alerts" && <AdminCircularsPermissionsView />}
+      {tab === "alerts" && (
+        <div className="space-y-6">
+          <AdminMoreServices />
+          <AdminCircularsPermissionsView />
+        </div>
+      )}
     </AppShell>
   );
 }

@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { StudentAttendanceView, StudentBusView, StudentFeesView } from "@/components/StudentViews";
+import { StudentMoreServices } from "@/components/StudentMoreServices";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/erp-seed";
 import { useErp } from "@/lib/erp-store";
@@ -39,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "academics", label: "Diary & Exams", icon: BookOpen },
   { id: "timetable", label: "Timetable", icon: CalendarDays },
   { id: "bus", label: "Bus & Fees", icon: Bus },
-  { id: "alerts", label: "Notices", icon: Bell },
+  { id: "alerts", label: "Services", icon: Bell },
 ];
 
 function StudentPortal() {
@@ -354,20 +355,23 @@ function StudentPortal() {
       )}
 
       {tab === "alerts" && (
-        <div className="space-y-3">
-          <h2 className="font-display text-lg font-bold">School Notice Board & Circulars</h2>
-          {notices.map((n) => (
-            <div key={n.id} className="rounded-2xl border border-border bg-surface p-4 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                  {n.category}
-                </span>
-                <span className="text-xs text-muted-foreground">{n.date}</span>
+        <div className="space-y-6">
+          <StudentMoreServices student={activeChild} />
+          <div className="space-y-3">
+            <h2 className="font-display text-lg font-bold">School Notice Board & Circulars</h2>
+            {notices.map((n) => (
+              <div key={n.id} className="rounded-2xl border border-border bg-surface p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                    {n.category}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{n.date}</span>
+                </div>
+                <h3 className="font-display text-base font-bold">{n.title}</h3>
+                <p className="text-sm text-muted-foreground">{n.body}</p>
               </div>
-              <h3 className="font-display text-base font-bold">{n.title}</h3>
-              <p className="text-sm text-muted-foreground">{n.body}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </AppShell>

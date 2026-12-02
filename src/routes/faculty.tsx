@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
+import { FacultyMoreServices } from "@/components/FacultyMoreServices";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "attendance", label: "AM/PM Att.", icon: CheckSquare },
   { id: "academics", label: "Marks & HW", icon: BookOpen },
   { id: "messages", label: "Parents", icon: MessageSquare },
-  { id: "alerts", label: "Behavior", icon: ShieldAlert },
+  { id: "alerts", label: "Services", icon: ShieldAlert },
 ];
 
 function FacultyPortal() {
@@ -229,9 +230,22 @@ function FacultyPortal() {
             })}
           </div>
 
-          <Button onClick={handleSaveAttendance} className="h-11 w-full sm:w-auto rounded-xl font-semibold">
-            Save {attSession} Attendance
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setAttDraft(Object.fromEntries(classStudents.map((s) => [s.id, "present" as AttendanceStatus])));
+                toast.info("Marked all students Present");
+              }}
+              className="h-11 rounded-xl font-semibold"
+            >
+              Mark All Present
+            </Button>
+            <Button onClick={handleSaveAttendance} className="h-11 flex-1 sm:flex-none rounded-xl font-semibold">
+              Save {attSession} Attendance
+            </Button>
+          </div>
         </div>
       )}
 
@@ -420,7 +434,9 @@ function FacultyPortal() {
       )}
 
       {tab === "alerts" && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-6">
+          <FacultyMoreServices />
+          <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleAddBehavior} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Log Student Behavior Record</h3>
             <div className="space-y-1">
@@ -471,6 +487,7 @@ function FacultyPortal() {
                 <p className="text-xs text-muted-foreground">{b.description}</p>
               </div>
             ))}
+          </div>
           </div>
         </div>
       )}

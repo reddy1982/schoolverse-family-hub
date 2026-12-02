@@ -1,0 +1,17 @@
+{
+  "name": "MERLINFLOW – School Management System",
+  "short_name": "MERLINFLOW",
+  "description": "Multi-tenant white-label School ERP for K-10 schools",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B2A6B",
+  "theme_color": "#0B2A6B",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
