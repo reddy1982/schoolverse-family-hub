@@ -1,0 +1,162 @@
+import type { ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Bell, LogOut, type LucideIcon } from "lucide-react";
+import { useErp } from "@/lib/erp-store";
+import { SchoolCrest } from "./SchoolCrest";
+import { cn } from "@/lib/utils";
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  badge?: number;
+}
+
+interface AppShellProps {
+  portalLabel: string;
+  navItems: NavItem[];
+  activeTab: string;
+  onTabChange: (tabId: string) => void;
+  headerRight?: ReactNode;
+  children: ReactNode;
+}
+
+export function AppShell({
+  portalLabel,
+  navItems,
+  activeTab,
+  onTabChange,
+  headerRight,
+  children,
+}: AppShellProps) {
+  const { school, session, logout, notices } = useErp();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate({ to: "/" });
+  };
+
+  return (
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:justify-between bg-sidebar text-sidebar-foreground border-r border-sidebar-border p-4 sticky top-0 h-screen">
+        <div className="space-y-6">
+          <div className="flex items-center gap-3 px-2 pt-1">
+            <SchoolCrest initials={school.shortName} size="md" />
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-bold tracking-wide">{school.shortName}</p>
+              <p className="truncate text-xs text-sidebar-foreground/75">{portalLabel}</p>
+            </div>
+          </div>
+          <nav className="space-y-1" aria-label="Portal navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onTabChange(item.id)}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                      : "text-sidebar-foreground/85 hover:bg-sidebar-accent",
+                  )}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {item.label}
+                  </span>
+                  {item.badge ? (
+                    <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold text-destructive-foreground">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="space-y-3 border-t border-sidebar-border pt-4">
+          <div className="px-2">
+            <p className="truncate text-xs font-semibold text-sidebar-foreground">{school.name}</p>
+            <p className="text-[11px] text-sidebar-foreground/70">Code: {school.code} • AY {school.academicYear}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-medium text-sidebar-foreground/85 hover:bg-sidebar-accent"
+          >
+            <LogOut className="h-4 w-4" />
+            Switch School / Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-col pb-20 lg:pb-8">
+        <header className="sticky top-0 z-30 bg-primary text-primary-foreground shadow-sm lg:bg-surface lg:text-foreground lg:border-b lg:border-border">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <SchoolCrest initials={school.shortName} size="sm" className="lg:hidden" />
+              <div className="min-w-0">
+                <h1 className="truncate font-display text-base font-bold lg:text-lg">{school.name}</h1>
+                <p className="truncate text-xs text-primary-foreground/80 lg:text-muted-foreground">
+                  {portalLabel} • {session?.userName ?? "Guest"}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {headerRight}
+              <button
+                type="button"
+                onClick={() => onTabChange("alerts")}
+                aria-label="Notifications"
+                className="relative grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/12 text-primary-foreground hover:bg-primary-foreground/20 lg:bg-secondary lg:text-foreground lg:hover:bg-accent"
+              >
+                <Bell className="h-4 w-4" />
+                {notices.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
+                    {notices.length}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 lg:px-6 lg:py-6">{children}</main>
+      </div>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md px-2 py-1.5 lg:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+          {navItems.slice(0, 5).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onTabChange(item.id)}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors",
+                  active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
