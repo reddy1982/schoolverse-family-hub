@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { StudentAttendanceView, StudentBusView, StudentFeesView } from "@/components/StudentViews";
-import { StudentMoreServices } from "@/components/StudentMoreServices";
+import { StudentMoreServices, type StudentServiceId } from "@/components/StudentMoreServices";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/erp-seed";
 import { useErp } from "@/lib/erp-store";
@@ -56,6 +56,8 @@ function StudentPortal() {
   const [tab, setTab] = useState("home");
   const [subView, setSubView] = useState<"diary" | "results" | "attendance">("diary");
   const [busFeeTab, setBusFeeTab] = useState<"bus" | "fees">("bus");
+  const [moreSvc, setMoreSvc] = useState<StudentServiceId>("idcard");
+  const openMore = (svc: StudentServiceId) => { setMoreSvc(svc); setTab("alerts"); };
 
   const siblings = students.filter((s) => s.parentName === "Rao K. (Father)");
   const activeChild =
@@ -74,16 +76,16 @@ function StudentPortal() {
     { id: "diary", label: "Homework Diary", icon: BookOpen, tone: "lavender", onClick: () => { setTab("academics"); setSubView("diary"); } },
     { id: "results", label: "Report Cards", icon: Award, tone: "mint", onClick: () => { setTab("academics"); setSubView("results"); } },
     { id: "tt", label: "Timetable", icon: CalendarDays, tone: "sky", onClick: () => setTab("timetable") },
-    { id: "id", label: "Digital QR ID", icon: IdCard, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "leave", label: "Leave Request", icon: CalendarCheck, tone: "peach", onClick: () => setTab("alerts") },
-    { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
-    { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "hall", label: "Hall Tickets", icon: FileCheck2, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "id", label: "Digital QR ID", icon: IdCard, tone: "lavender", onClick: () => openMore("idcard") },
+    { id: "leave", label: "Leave Request", icon: CalendarCheck, tone: "peach", onClick: () => openMore("leave") },
+    { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => openMore("library") },
+    { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => openMore("doubts") },
+    { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => openMore("quiz") },
+    { id: "hall", label: "Hall Tickets", icon: FileCheck2, tone: "peach", onClick: () => openMore("hallticket") },
     { id: "notices", label: "Notice Board", icon: Bell, tone: "sky", onClick: () => setTab("alerts") },
     { id: "siblings", label: "Sibling Switcher", icon: Users, tone: "mint", onClick: () => toast.info("Use the top-right sibling toggle to switch children") },
     { id: "receipts", label: "Online Receipts", icon: Download, tone: "lavender", onClick: () => { setTab("bus"); setBusFeeTab("fees"); } },
-    { id: "feedback", label: "Feedback & Help", icon: HelpCircle, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "feedback", label: "Feedback & Help", icon: HelpCircle, tone: "peach", onClick: () => openMore("feedback") },
   ];
 
   const siblingSwitcher = (
@@ -385,7 +387,7 @@ function StudentPortal() {
 
       {tab === "alerts" && (
         <div className="space-y-6">
-          <StudentMoreServices student={activeChild} />
+          <StudentMoreServices student={activeChild} activeService={moreSvc} onServiceChange={setMoreSvc} />
           <div className="space-y-3">
             <h2 className="font-display text-lg font-bold">School Notice Board & Circulars</h2>
             {notices.map((n) => (

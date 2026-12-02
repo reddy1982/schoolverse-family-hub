@@ -219,6 +219,42 @@
   }
 }
 
+@keyframes driftCloud {
+  0%, 100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes waveFlag {
+  0%, 100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-6deg) scaleX(0.92);
+  }
+}
+
+@keyframes driveBus {
+  0% {
+    transform: translateX(-36px);
+  }
+  100% {
+    transform: translateX(36px);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @utility animate-fade-up {
   animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -227,6 +263,23 @@
   animation: floatSlow 6s ease-in-out infinite;
 }
 
+@utility animate-drift-cloud {
+  animation: driftCloud 7s ease-in-out infinite;
+}
+
+@utility animate-wave-flag {
+  transform-origin: 160px 26px;
+  animation: waveFlag 1.4s ease-in-out infinite;
+}
+
+@utility animate-drive-bus {
+  animation: driveBus 2.6s ease-in-out infinite alternate;
+}
+
+@utility animate-progress-fill {
+  transform-origin: left;
+  animation: progressFill 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 @utility card-lift {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
   &:hover {

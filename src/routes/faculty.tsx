@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
-import { FacultyMoreServices } from "@/components/FacultyMoreServices";
+import { FacultyMoreServices, type FacultyServiceId } from "@/components/FacultyMoreServices";
 import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +68,8 @@ function FacultyPortal() {
   } = useErp();
 
   const [tab, setTab] = useState("home");
+  const [moreSvc, setMoreSvc] = useState<FacultyServiceId>("syllabus");
+  const openMore = (svc: FacultyServiceId) => { setMoreSvc(svc); setTab("alerts"); };
   const [attSession, setAttSession] = useState<AttendanceSession>("AM");
   const [attDraft, setAttDraft] = useState<Record<string, AttendanceStatus>>(() =>
     Object.fromEntries(students.map((s) => [s.id, "present" as AttendanceStatus])),
@@ -93,14 +95,14 @@ function FacultyPortal() {
     { id: "tt", label: "Timetable", icon: CalendarDays, tone: "sky", onClick: () => { setTab("academics"); setAcadSub("timetable"); } },
     { id: "parent", label: "Parent Chat", icon: MessageSquare, tone: "mint", onClick: () => setTab("messages") },
     { id: "beh", label: "Behavior Logs", icon: ShieldAlert, tone: "peach", onClick: () => setTab("alerts") },
-    { id: "lp", label: "Lesson Planner", icon: BookOpenCheck, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "mat", label: "Study Materials", icon: FileUp, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "dbt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "mint", onClick: () => setTab("alerts") },
-    { id: "oc", label: "Online Class", icon: Video, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "quiz", label: "Quiz Creator", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "insights", label: "Class Insights", icon: TrendingUp, tone: "mint", onClick: () => setTab("alerts") },
-    { id: "punch", label: "Biometric Punch", icon: Clock, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "pay", label: "Salary Slips", icon: Wallet, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "lp", label: "Lesson Planner", icon: BookOpenCheck, tone: "sky", onClick: () => openMore("syllabus") },
+    { id: "mat", label: "Study Materials", icon: FileUp, tone: "lavender", onClick: () => openMore("materials") },
+    { id: "dbt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "mint", onClick: () => openMore("doubts") },
+    { id: "oc", label: "Online Class", icon: Video, tone: "sky", onClick: () => openMore("online") },
+    { id: "quiz", label: "Quiz Creator", icon: Sparkles, tone: "lavender", onClick: () => openMore("quiz") },
+    { id: "insights", label: "Class Insights", icon: TrendingUp, tone: "mint", onClick: () => openMore("insights") },
+    { id: "punch", label: "Biometric Punch", icon: Clock, tone: "sky", onClick: () => openMore("self") },
+    { id: "pay", label: "Salary & Leave", icon: Wallet, tone: "peach", onClick: () => openMore("self") },
     { id: "send", label: "Announcements", icon: Send, tone: "lavender", onClick: () => setTab("messages") },
     { id: "allpresent", label: "Bulk Attendance", icon: CheckSquare, tone: "mint", onClick: () => setTab("attendance") },
   ];
@@ -465,7 +467,7 @@ function FacultyPortal() {
 
       {tab === "alerts" && (
         <div className="space-y-6">
-          <FacultyMoreServices />
+          <FacultyMoreServices activeService={moreSvc} onServiceChange={setMoreSvc} />
           <div className="grid gap-4 lg:grid-cols-2">
           <form onSubmit={handleAddBehavior} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold">Log Student Behavior Record</h3>

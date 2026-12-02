@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminCircularsPermissionsView, AdminFinanceTransportView } from "@/components/AdminViews";
-import { AdminMoreServices } from "@/components/AdminMoreServices";
+import { AdminMoreServices, type AdminServiceId } from "@/components/AdminMoreServices";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
@@ -57,6 +57,8 @@ function AdminPortal() {
   const { school, students, staff, admissions, results, addStudent, addAdmission } = useErp();
   const [tab, setTab] = useState("home");
   const [peopleSub, setPeopleSub] = useState<"students" | "staff" | "admissions">("students");
+  const [moreSvc, setMoreSvc] = useState<AdminServiceId>("branding");
+  const openMore = (svc: AdminServiceId) => { setMoreSvc(svc); setTab("alerts"); };
   const [query, setQuery] = useState("");
   const [newStuName, setNewStuName] = useState("");
   const [newStuClass, setNewStuClass] = useState("Class X - A");
@@ -75,16 +77,16 @@ function AdminPortal() {
     { id: "fee", label: "Fees & Dues", icon: CreditCard, tone: "lavender", onClick: () => setTab("finance") },
     { id: "bus", label: "Bus & Fleet", icon: Bus, tone: "mint", onClick: () => setTab("finance") },
     { id: "att", label: "Attendance", icon: BookOpen, tone: "sky", onClick: () => setTab("academics") },
-    { id: "brand", label: "White-Label", icon: Palette, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => setTab("alerts") },
-    { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
-    { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "cms", label: "Website CMS", icon: Globe, tone: "peach", onClick: () => setTab("alerts") },
-    { id: "rbac", label: "Role Permissions", icon: ShieldCheck, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "brand", label: "White-Label", icon: Palette, tone: "lavender", onClick: () => openMore("branding") },
+    { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => openMore("expenses") },
+    { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => openMore("library") },
+    { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => openMore("inventory") },
+    { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2, tone: "lavender", onClick: () => openMore("tc") },
+    { id: "cms", label: "Website CMS", icon: Globe, tone: "peach", onClick: () => openMore("cms") },
+    { id: "acad", label: "Academic Setup", icon: BookOpen, tone: "mint", onClick: () => openMore("academic") },
     { id: "circ", label: "Circulars", icon: Bell, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "payroll", label: "Payroll & Leaves", icon: Wallet, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "audit", label: "Audit & Backup", icon: ShieldCheck, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "payroll", label: "Payroll & Leaves", icon: Wallet, tone: "lavender", onClick: () => openMore("payroll") },
+    { id: "audit", label: "Audit & Backup", icon: ShieldCheck, tone: "peach", onClick: () => openMore("audit") },
   ];
 
   const handleAddStudent = (e: FormEvent) => {
@@ -308,7 +310,7 @@ function AdminPortal() {
       {tab === "finance" && <AdminFinanceTransportView />}
       {tab === "alerts" && (
         <div className="space-y-6">
-          <AdminMoreServices />
+          <AdminMoreServices activeService={moreSvc} onServiceChange={setMoreSvc} />
           <AdminCircularsPermissionsView />
         </div>
       )}

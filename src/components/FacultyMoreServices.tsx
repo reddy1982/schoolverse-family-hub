@@ -23,10 +23,21 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { cn } from "@/lib/utils";
 
-type FacultyServiceId = "syllabus" | "materials" | "doubts" | "online" | "quiz" | "insights" | "self";
+export type FacultyServiceId = "syllabus" | "materials" | "doubts" | "online" | "quiz" | "insights" | "self";
 
-export function FacultyMoreServices() {
-  const [active, setActive] = useState<FacultyServiceId>("syllabus");
+export function FacultyMoreServices({
+  activeService = "syllabus",
+  onServiceChange,
+}: {
+  activeService?: FacultyServiceId;
+  onServiceChange?: (id: FacultyServiceId) => void;
+}) {
+  const [localActive, setLocalActive] = useState<FacultyServiceId>(activeService);
+  const active = onServiceChange ? activeService : localActive;
+  const setActive = (id: FacultyServiceId) => {
+    setLocalActive(id);
+    onServiceChange?.(id);
+  };
   const [plans, setPlans] = useState<LessonPlan[]>(INITIAL_LESSON_PLANS);
   const [materials, setMaterials] = useState<StudyMaterial[]>(INITIAL_MATERIALS);
   const [matTitle, setMatTitle] = useState("");
@@ -34,6 +45,9 @@ export function FacultyMoreServices() {
   const [replyDraft, setReplyDraft] = useState<Record<string, string>>({});
   const [punchedIn, setPunchedIn] = useState(true);
   const [quizTitle, setQuizTitle] = useState("");
+  const [leaveDate, setLeaveDate] = useState("10 Dec 2026");
+  const [leaveSub, setLeaveSub] = useState("Aravind Kumar");
+  const [leaveReason, setLeaveReason] = useState("");
 
   const services: { id: FacultyServiceId; label: string; icon: typeof BookOpenCheck }[] = [
     { id: "syllabus", label: "Lesson Planner", icon: BookOpenCheck },
@@ -195,7 +209,7 @@ export function FacultyMoreServices() {
       )}
 
       {active === "self" && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
             <h3 className="font-display text-base font-bold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Biometric / App Punch</h3>
             <p className="text-sm text-muted-foreground">Status: <span className="font-bold text-status-present">{punchedIn ? "Checked In at 08:42 AM" : "Checked Out"}</span></p>
@@ -209,6 +223,21 @@ export function FacultyMoreServices() {
             <p className="text-xs text-muted-foreground">Credited on 30 Nov 2026 • PF & TDS deducted</p>
             <Button size="sm" variant="outline" onClick={() => window.print()}>Download Payslip PDF</Button>
           </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!leaveReason.trim()) return;
+              toast.success(`Leave requested for ${leaveDate} (Substitute: ${leaveSub})`);
+              setLeaveReason("");
+            }}
+            className="rounded-2xl border border-border bg-surface p-5 space-y-2.5"
+          >
+            <h3 className="font-display text-base font-bold">Apply Leave & Substitute</h3>
+            <Input value={leaveDate} onChange={(e) => setLeaveDate(e.target.value)} placeholder="Date" />
+            <Input value={leaveSub} onChange={(e) => setLeaveSub(e.target.value)} placeholder="Suggested substitute teacher" />
+            <Input value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Reason..." required />
+            <Button type="submit" size="sm" className="w-full">Submit Leave</Button>
+          </form>
         </div>
       )}
     </div>

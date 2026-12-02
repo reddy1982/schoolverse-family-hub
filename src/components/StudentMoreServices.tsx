@@ -29,11 +29,24 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { cn } from "@/lib/utils";
 
-type StudentServiceId = "idcard" | "leave" | "library" | "doubts" | "quiz" | "hallticket" | "feedback";
+export type StudentServiceId = "idcard" | "leave" | "library" | "doubts" | "quiz" | "hallticket" | "feedback";
 
-export function StudentMoreServices({ student }: { student: StudentProfile }) {
+export function StudentMoreServices({
+  student,
+  activeService = "idcard",
+  onServiceChange,
+}: {
+  student: StudentProfile;
+  activeService?: StudentServiceId;
+  onServiceChange?: (id: StudentServiceId) => void;
+}) {
   const { school } = useErp();
-  const [active, setActive] = useState<StudentServiceId>("idcard");
+  const [localActive, setLocalActive] = useState<StudentServiceId>(activeService);
+  const active = onServiceChange ? activeService : localActive;
+  const setActive = (id: StudentServiceId) => {
+    setLocalActive(id);
+    onServiceChange?.(id);
+  };
   const [leaves, setLeaves] = useState<LeaveRequestItem[]>(INITIAL_LEAVES.filter((l) => l.role === "Student"));
   const [leaveReason, setLeaveReason] = useState("");
   const [leaveFrom, setLeaveFrom] = useState("08 Dec 2026");

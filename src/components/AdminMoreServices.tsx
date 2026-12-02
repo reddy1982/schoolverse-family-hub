@@ -25,11 +25,22 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { cn } from "@/lib/utils";
 
-type AdminServiceId = "branding" | "payroll" | "expenses" | "library" | "inventory" | "tc" | "cms" | "audit";
+export type AdminServiceId = "branding" | "academic" | "payroll" | "expenses" | "library" | "inventory" | "tc" | "cms" | "audit";
 
-export function AdminMoreServices() {
+export function AdminMoreServices({
+  activeService = "branding",
+  onServiceChange,
+}: {
+  activeService?: AdminServiceId;
+  onServiceChange?: (id: AdminServiceId) => void;
+}) {
   const { school, students } = useErp();
-  const [active, setActive] = useState<AdminServiceId>("branding");
+  const [localActive, setLocalActive] = useState<AdminServiceId>(activeService);
+  const active = onServiceChange ? activeService : localActive;
+  const setActive = (id: AdminServiceId) => {
+    setLocalActive(id);
+    onServiceChange?.(id);
+  };
   const [leaves, setLeaves] = useState<LeaveRequestItem[]>(INITIAL_LEAVES);
   const [expenses, setExpenses] = useState<ExpenseEntry[]>(INITIAL_EXPENSES);
   const [expTitle, setExpTitle] = useState("");
@@ -39,6 +50,7 @@ export function AdminMoreServices() {
 
   const services: { id: AdminServiceId; label: string; icon: typeof Palette }[] = [
     { id: "branding", label: "White-Label", icon: Palette },
+    { id: "academic", label: "Academic Setup", icon: BookMarked },
     { id: "payroll", label: "HR & Payroll", icon: Wallet },
     { id: "expenses", label: "Accounts & Dues", icon: ReceiptText },
     { id: "library", label: "Library", icon: BookMarked },
@@ -100,6 +112,22 @@ export function AdminMoreServices() {
                 Preview {t} theme
               </Button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {active === "academic" && (
+        <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold">Academic Year, Classes & Promotion Setup</h3>
+            <Button size="sm" onClick={() => toast.success("Grade promotion rules saved for AY 2026–27")}>
+              Save Promotion Rules
+            </Button>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-3 text-sm">
+            <div className="rounded-xl bg-kpi-sky p-3"><p className="text-xs text-muted-foreground">Grades Active</p><p className="font-bold">Nursery – Class X</p></div>
+            <div className="rounded-xl bg-kpi-mint p-3"><p className="text-xs text-muted-foreground">Total Sections</p><p className="font-bold">34 Sections (A, B, C)</p></div>
+            <div className="rounded-xl bg-kpi-lavender p-3"><p className="text-xs text-muted-foreground">Passing Criteria</p><p className="font-bold">35% + 75% Attendance</p></div>
           </div>
         </div>
       )}

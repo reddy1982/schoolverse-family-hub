@@ -28,7 +28,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       <div className="relative z-10 my-6 w-full max-w-xs animate-fade-up" style={{ animationDelay: "120ms" }}>
         <svg viewBox="0 0 320 210" className="h-auto w-full drop-shadow-xl" aria-label="Animated school campus illustration">
           {/* Drifting clouds */}
-          <g className="animate-float-slow" opacity="0.28">
+          <g className="animate-drift-cloud" opacity="0.32">
             <ellipse cx="64" cy="44" rx="24" ry="10" fill="white" />
             <ellipse cx="78" cy="40" rx="16" ry="8" fill="white" />
             <ellipse cx="256" cy="52" rx="22" ry="9" fill="white" />
@@ -36,7 +36,8 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
           </g>
 
           {/* Golden rising sun / swoosh */}
-          <circle cx="242" cy="76" r="22" fill="var(--brand-gold)" opacity="0.9" />
+          <circle cx="242" cy="76" r="28" fill="var(--brand-gold)" opacity="0.2" className="animate-pulse" />
+          <circle cx="242" cy="76" r="20" fill="var(--brand-gold)" opacity="0.95" />
           <path d="M18 178 Q160 154 302 178 L302 198 L18 198 Z" fill="var(--status-present)" opacity="0.9" />
           <rect x="24" y="182" width="272" height="10" rx="5" fill="#1b4332" opacity="0.3" />
 
@@ -59,7 +60,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
           {/* Animated Flag on Roof */}
           <line x1="160" y1="22" x2="160" y2="50" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M160 23 Q174 20 184 26 Q174 32 160 33 Z" fill="#ef4444" className="animate-pulse" />
+          <path d="M160 23 Q174 20 184 26 Q174 32 160 33 Z" fill="#ef4444" className="animate-wave-flag" />
 
           {/* Glowing Windows */}
           <g fill="#60a5fa">
@@ -84,6 +85,16 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
           <circle cx="30" cy="148" r="12" fill="#22c55e" />
           <rect x="288" y="156" width="5" height="18" fill="#78350f" />
           <circle cx="290" cy="148" r="12" fill="#22c55e" />
+
+          {/* Animated School Bus gliding along campus road */}
+          <g className="animate-drive-bus">
+            <rect x="136" y="176" width="44" height="15" rx="3" fill="var(--brand-gold)" />
+            <rect x="140" y="179" width="8" height="5" rx="1" fill="#e0f2fe" />
+            <rect x="151" y="179" width="8" height="5" rx="1" fill="#e0f2fe" />
+            <rect x="162" y="179" width="12" height="5" rx="1" fill="#e0f2fe" />
+            <circle cx="146" cy="192" r="3.5" fill="#0f172a" />
+            <circle cx="170" cy="192" r="3.5" fill="#0f172a" />
+          </g>
         </svg>
         <p className="mt-2 text-center text-xs font-medium text-primary-foreground/80">
           A Complete Digital School Management Platform
@@ -92,10 +103,8 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
       {/* Bottom Powered By */}
       <div className="relative z-10 flex flex-col items-center gap-3 pb-2 text-center animate-fade-up" style={{ animationDelay: "220ms" }}>
-        <div className="flex items-center gap-1.5">
-          <span className="h-1.5 w-6 rounded-full bg-brand-gold" />
-          <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground/40" />
-          <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground/40" />
+        <div className="h-1.5 w-36 overflow-hidden rounded-full bg-primary-foreground/20">
+          <div className="h-full w-full rounded-full bg-brand-gold animate-progress-fill" />
         </div>
         <p className="text-xs font-medium tracking-wide text-primary-foreground/85">
           Powered by <span className="font-display font-bold text-brand-gold">Merlinflow Technologies Pvt Ltd</span>
