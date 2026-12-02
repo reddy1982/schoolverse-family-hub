@@ -124,6 +124,16 @@ export function AppShell({
                   </span>
                 )}
               </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Logout"
+                title="Logout / Switch School"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-destructive/90 px-3 text-xs font-semibold text-destructive-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-95"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
             </div>
           </div>
         </header>

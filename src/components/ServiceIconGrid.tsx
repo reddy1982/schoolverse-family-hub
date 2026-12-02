@@ -10,10 +10,10 @@ export interface ServiceIconItem {
 }
 
 const TONE_BG: Record<ServiceIconItem["tone"], string> = {
-  mint: "bg-kpi-mint text-status-present",
-  peach: "bg-kpi-peach text-status-leave",
-  lavender: "bg-kpi-lavender text-primary",
-  sky: "bg-kpi-sky text-primary",
+  mint: "bg-kpi-mint text-status-present ring-1 ring-status-present/20",
+  peach: "bg-kpi-peach text-status-leave ring-1 ring-status-leave/20",
+  lavender: "bg-kpi-lavender text-primary ring-1 ring-primary/15",
+  sky: "bg-kpi-sky text-primary ring-1 ring-primary/15",
 };
 
 export function ServiceIconGrid({

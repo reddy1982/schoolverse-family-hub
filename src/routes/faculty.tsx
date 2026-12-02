@@ -98,7 +98,11 @@ function FacultyPortal() {
     { id: "dbt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "mint", onClick: () => setTab("alerts") },
     { id: "oc", label: "Online Class", icon: Video, tone: "sky", onClick: () => setTab("alerts") },
     { id: "quiz", label: "Quiz Creator", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "pay", label: "Punch & Payslip", icon: Wallet, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "insights", label: "Class Insights", icon: TrendingUp, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "punch", label: "Biometric Punch", icon: Clock, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "pay", label: "Salary Slips", icon: Wallet, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "send", label: "Announcements", icon: Send, tone: "lavender", onClick: () => setTab("messages") },
+    { id: "allpresent", label: "Bulk Attendance", icon: CheckSquare, tone: "mint", onClick: () => setTab("attendance") },
   ];
 
   const handleSaveAttendance = () => {

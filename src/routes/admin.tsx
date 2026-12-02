@@ -79,8 +79,12 @@ function AdminPortal() {
     { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => setTab("alerts") },
     { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
     { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => setTab("alerts") },
-    { id: "tc", label: "TC & Hall Tkt", icon: FileCheck2, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "rbac", label: "RBAC & CMS", icon: ShieldCheck, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "cms", label: "Website CMS", icon: Globe, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "rbac", label: "Role Permissions", icon: ShieldCheck, tone: "mint", onClick: () => setTab("alerts") },
+    { id: "circ", label: "Circulars", icon: Bell, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "payroll", label: "Payroll & Leaves", icon: Wallet, tone: "lavender", onClick: () => setTab("alerts") },
+    { id: "audit", label: "Audit & Backup", icon: ShieldCheck, tone: "peach", onClick: () => setTab("alerts") },
   ];
 
   const handleAddStudent = (e: FormEvent) => {

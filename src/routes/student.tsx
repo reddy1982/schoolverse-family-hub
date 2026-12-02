@@ -79,7 +79,11 @@ function StudentPortal() {
     { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => setTab("alerts") },
     { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => setTab("alerts") },
     { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => setTab("alerts") },
-    { id: "hall", label: "Hall Ticket & Help", icon: FileCheck2, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "hall", label: "Hall Tickets", icon: FileCheck2, tone: "peach", onClick: () => setTab("alerts") },
+    { id: "notices", label: "Notice Board", icon: Bell, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "siblings", label: "Sibling Switcher", icon: Users, tone: "mint", onClick: () => toast.info("Use the top-right sibling toggle to switch children") },
+    { id: "receipts", label: "Online Receipts", icon: Download, tone: "lavender", onClick: () => { setTab("bus"); setBusFeeTab("fees"); } },
+    { id: "feedback", label: "Feedback & Help", icon: HelpCircle, tone: "peach", onClick: () => setTab("alerts") },
   ];
 
   const siblingSwitcher = (
