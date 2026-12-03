@@ -34,7 +34,7 @@ export function ServiceIconGrid({
           <h3 className="font-display text-base font-bold text-foreground">{title}</h3>
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
           {items.length} Services
         </span>
       </div>

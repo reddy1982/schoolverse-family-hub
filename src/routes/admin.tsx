@@ -4,7 +4,6 @@ import {
   Bell,
   BookMarked,
   BookOpen,
-  Bus,
   CreditCard,
   FileCheck2,
   Globe,
@@ -35,7 +34,7 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "School Admin Portal – MERLINFLOW ERP" },
-      { name: "description", content: "Manage students, faculty, admissions, fees, bus routes, attendance, exams, circulars, and role permissions." },
+      { name: "description", content: "Manage students, faculty, admissions, fees, attendance, exams, circulars, and role permissions." },
       { property: "og:title", content: "School Admin Portal – MERLINFLOW ERP" },
       { property: "og:description", content: "Responsive Web & Mobile School Admin ERP." },
       { property: "og:type", content: "website" },
@@ -49,12 +48,12 @@ const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Dashboard", icon: Home },
   { id: "people", label: "People", icon: Users },
   { id: "academics", label: "Att. & Exams", icon: BookOpen },
-  { id: "finance", label: "Fees & Bus", icon: CreditCard },
+  { id: "finance", label: "Fees", icon: CreditCard },
   { id: "alerts", label: "All Services", icon: Bell },
 ];
 
 function AdminPortal() {
-  const { school, students, staff, admissions, results, addStudent, addAdmission, advanceAdmissionStage } = useErp();
+  const { school, students, staff, admissions, results, libraryBooks, addStudent, addAdmission, advanceAdmissionStage } = useErp();
   const [tab, setTab] = useState("home");
   const [peopleSub, setPeopleSub] = useState<"students" | "staff" | "admissions">("students");
   const [moreSvc, setMoreSvc] = useState<AdminServiceId>("branding");
@@ -65,6 +64,7 @@ function AdminPortal() {
   const [newEnqName, setNewEnqName] = useState("");
   const [newEnqParent, setNewEnqParent] = useState("");
 
+  const pendingLibReviews = libraryBooks.filter((b) => Boolean(b.pendingAction)).length;
   const totalCollected = students.reduce((s, x) => s + x.feePaid, 0);
   const totalPending = students.reduce((s, x) => s + x.feePending, 0);
   const filteredStudents = students.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()) || s.admissionNo.toLowerCase().includes(query.toLowerCase()));
@@ -75,11 +75,16 @@ function AdminPortal() {
     { id: "stf", label: "Faculty & HR", icon: Wallet, tone: "peach", onClick: () => { setTab("people"); setPeopleSub("staff"); } },
     { id: "adm", label: "Admissions", icon: UserPlus, tone: "sky", onClick: () => { setTab("people"); setPeopleSub("admissions"); } },
     { id: "fee", label: "Fees & Dues", icon: CreditCard, tone: "lavender", onClick: () => setTab("finance") },
-    { id: "bus", label: "Bus & Fleet", icon: Bus, tone: "mint", onClick: () => setTab("finance") },
     { id: "att", label: "Attendance", icon: BookOpen, tone: "sky", onClick: () => setTab("academics") },
     { id: "brand", label: "White-Label", icon: Palette, tone: "lavender", onClick: () => openMore("branding") },
     { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => openMore("expenses") },
-    { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => openMore("library") },
+    {
+      id: "lib",
+      label: pendingLibReviews > 0 ? `Librarian (${pendingLibReviews})` : "Librarian Desk",
+      icon: BookMarked,
+      tone: "mint",
+      onClick: () => openMore("library"),
+    },
     { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => openMore("inventory") },
     { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2, tone: "lavender", onClick: () => openMore("tc") },
     { id: "cms", label: "Website CMS", icon: Globe, tone: "peach", onClick: () => openMore("cms") },
@@ -122,13 +127,18 @@ function AdminPortal() {
   };
 
   return (
-    <AppShell portalLabel="Admin Portal" navItems={NAV_ITEMS} activeTab={tab} onTabChange={setTab}>
+    <AppShell
+      portalLabel="Admin Portal"
+      navItems={NAV_ITEMS}
+      activeTab={tab}
+      onTabChange={setTab}
+    >
       {tab === "home" && (
         <div className="space-y-5">
           <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
             <p className="text-xs font-medium text-brand-gold">Academic Year {school.academicYear} • {school.code}</p>
-            <h2 className="mt-0.5 font-display text-2xl font-bold">{school.name}</h2>
-            <p className="text-xs text-primary-foreground/80">Manage students, faculty, admissions, fees, transport, and circulars in one place.</p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold">School Admin</h2>
+            <p className="text-xs text-primary-foreground/80">Manage students, faculty, admissions, fees, and circulars in one place.</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

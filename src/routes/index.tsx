@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
 });
 
 const ROLES: { id: UserRole; label: string; desc: string; icon: typeof GraduationCap }[] = [
-  { id: "student", label: "Student / Parent", desc: "Attendance, Bus, Fees & Diary", icon: GraduationCap },
+  { id: "student", label: "Student / Parent", desc: "Attendance, Fees & Diary", icon: GraduationCap },
   { id: "faculty", label: "Faculty", desc: "AM/PM Attendance & Marks", icon: Users },
   { id: "admin", label: "School Admin", desc: "Operations, Fees & Reports", icon: ShieldCheck },
 ];

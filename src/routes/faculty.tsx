@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useErp } from "@/lib/erp-store";
-import type { AttendanceSession, AttendanceStatus, BehaviorRecord } from "@/lib/erp-types";
+import type { AttendanceSession, AttendanceStatus, BehaviorRecord, ExamCode } from "@/lib/erp-types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/faculty")({
@@ -60,6 +60,7 @@ function FacultyPortal() {
     saveMarks,
     homework,
     addHomework,
+    reviewHomework,
     timetable,
     behavior,
     addBehavior,
@@ -75,7 +76,8 @@ function FacultyPortal() {
     Object.fromEntries(students.map((s) => [s.id, "present" as AttendanceStatus])),
   );
   const [acadSub, setAcadSub] = useState<"marks" | "homework" | "timetable">("marks");
-  const [marksDraft, setMarksDraft] = useState<Record<string, string>>({ "stu-1": "98", "stu-2": "95" });
+  const [selectedExam, setSelectedExam] = useState<ExamCode>("SA1");
+  const [marksDraft, setMarksDraft] = useState<Record<string, string>>({});
   const [hwTitle, setHwTitle] = useState("");
   const [hwDesc, setHwDesc] = useState("");
   const [hwDue, setHwDue] = useState("06 Dec 2026");
@@ -87,6 +89,14 @@ function FacultyPortal() {
 
   const classStudents = students.filter((s) => s.className === "Class X - A");
   const activeThread = messages.find((m) => m.id === activeThreadId) ?? messages[0];
+  const pendingHwReviews = homework.filter((h) => h.reviewStatus === "in_review").length;
+  const sortedHomework = [...homework].sort((a, b) => {
+    const order = { in_review: 0, pending: 1, done: 2 } as const;
+    return order[a.reviewStatus] - order[b.reviewStatus];
+  });
+  const navItemsWithBadges: NavItem[] = NAV_ITEMS.map((item) =>
+    item.id === "academics" && pendingHwReviews > 0 ? { ...item, badge: pendingHwReviews } : item,
+  );
 
   const facultyServices: ServiceIconItem[] = [
     { id: "att", label: "AM/PM Attendance", icon: CheckSquare, tone: "mint", onClick: () => setTab("attendance") },
@@ -117,7 +127,7 @@ function FacultyPortal() {
     if (!hwTitle.trim()) return;
     addHomework({
       className: "Class X - A",
-      subject: "Mathematics",
+      subject: "Maths",
       title: hwTitle.trim(),
       description: hwDesc.trim() || "Complete and submit in class.",
       dueDate: hwDue,
@@ -145,12 +155,17 @@ function FacultyPortal() {
   };
 
   return (
-    <AppShell portalLabel="Faculty Portal" navItems={NAV_ITEMS} activeTab={tab} onTabChange={setTab}>
+    <AppShell
+      portalLabel="Faculty Portal"
+      navItems={navItemsWithBadges}
+      activeTab={tab}
+      onTabChange={setTab}
+    >
       {tab === "home" && (
         <div className="space-y-5">
           <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
             <p className="text-xs font-medium text-brand-gold">Academic Year {school.academicYear}</p>
-            <h2 className="mt-0.5 font-display text-2xl font-bold">Good Morning, Dr. Priya Menon</h2>
+            <h2 className="mt-0.5 font-display text-2xl font-bold">Dr. Priya Menon</h2>
             <p className="text-xs text-primary-foreground/80">Mathematics Faculty • Emp ID: F1027 • Class Teacher: Class X - A</p>
           </div>
 
@@ -286,7 +301,10 @@ function FacultyPortal() {
           <div className="flex flex-wrap gap-2">
             {([
               { id: "marks", label: "Marks Entry" },
-              { id: "homework", label: "Assignments & Homework" },
+              {
+                id: "homework",
+                label: pendingHwReviews > 0 ? `Homework (${pendingHwReviews} Review)` : "Assignments & Homework",
+              },
               { id: "timetable", label: "Class Timetable" },
             ] as const).map((s) => (
               <button
@@ -305,46 +323,73 @@ function FacultyPortal() {
 
           {acadSub === "marks" && (
             <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
-              <h3 className="font-display text-base font-bold">Term Exam – I • Mathematics Marks (Max 100)</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold">Maths Marks Entry</h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["FA1", "FA2", "SA1", "FA3", "FA4", "SA2"] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => {
+                        setSelectedExam(code);
+                        setMarksDraft({});
+                      }}
+                      className={cn(
+                        "rounded-full px-3 py-1 text-xs font-semibold",
+                        selectedExam === code
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-border bg-background text-foreground",
+                      )}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="space-y-2.5">
-                {results.map((r) => {
-                  const stu = students.find((s) => s.id === r.studentId);
-                  const math = r.subjects.find((s) => s.subject === "Mathematics");
-                  if (!stu || !math) return null;
-                  const val = marksDraft[stu.id] ?? String(math.marks);
-                  return (
-                    <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5">
-                      <div>
-                        <p className="text-sm font-semibold">{stu.name}</p>
-                        <p className="text-xs text-muted-foreground">{stu.className} • Current Grade: {math.grade}</p>
+                {results
+                  .filter((r) => r.examCode === selectedExam)
+                  .map((r) => {
+                    const stu = students.find((s) => s.id === r.studentId);
+                    const math = r.subjects.find((s) => s.subject === "Maths");
+                    if (!stu || !math) return null;
+                    const draftKey = `${selectedExam}:${stu.id}`;
+                    const val = marksDraft[draftKey] ?? String(math.marks);
+                    return (
+                      <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5">
+                        <div>
+                          <p className="text-sm font-semibold">{stu.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {stu.className} • Max {math.maxMarks} • Grade: {math.grade}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="number"
+                            min={0}
+                            max={math.maxMarks}
+                            value={val}
+                            onChange={(e) => setMarksDraft((p) => ({ ...p, [draftKey]: e.target.value }))}
+                            className="h-9 w-20 text-center font-bold"
+                          />
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              const num = Number(val);
+                              if (Number.isNaN(num) || num < 0 || num > math.maxMarks) {
+                                toast.error(`Marks must be between 0 and ${math.maxMarks}`);
+                                return;
+                              }
+                              saveMarks(stu.id, "Maths", num, selectedExam);
+                              toast.success(`Saved ${num}/${math.maxMarks} (${selectedExam}) for ${stu.name}`);
+                            }}
+                          >
+                            Save
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={val}
-                          onChange={(e) => setMarksDraft((p) => ({ ...p, [stu.id]: e.target.value }))}
-                          className="h-9 w-20 text-center font-bold"
-                        />
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            const num = Number(val);
-                            if (Number.isNaN(num) || num < 0 || num > 100) {
-                              toast.error("Marks must be between 0 and 100");
-                              return;
-                            }
-                            saveMarks(stu.id, "Mathematics", num);
-                            toast.success(`Saved ${num}/100 for ${stu.name}`);
-                          }}
-                        >
-                          Save
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -370,16 +415,97 @@ function FacultyPortal() {
                 <Button type="submit" className="w-full rounded-xl">Publish to Class X - A</Button>
               </form>
               <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
-                <h3 className="font-display text-base font-bold">Active Homework ({homework.length})</h3>
-                {homework.map((h) => (
-                  <div key={h.id} className="rounded-xl border border-border p-3">
-                    <div className="flex justify-between text-xs font-semibold text-primary">
-                      <span>{h.className} • {h.subject}</span>
-                      <span>Due {h.dueDate}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-bold">
+                    Homework &amp; Student Reviews ({homework.length})
+                  </h3>
+                  {pendingHwReviews > 0 && (
+                    <span className="rounded-full bg-kpi-peach px-2.5 py-0.5 text-xs font-bold text-status-leave">
+                      {pendingHwReviews} Awaiting Review
+                    </span>
+                  )}
+                </div>
+                {sortedHomework.map((h) => {
+                  const isInReview = h.reviewStatus === "in_review";
+                  const isDone = h.reviewStatus === "done";
+                  return (
+                    <div
+                      key={h.id}
+                      className={cn(
+                        "rounded-xl border p-3 space-y-2",
+                        isInReview ? "border-status-leave/50 bg-kpi-peach/30" : "border-border",
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                        <span className="text-primary">
+                          {h.className} • {h.subject}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[11px] font-bold",
+                            isDone
+                              ? "bg-kpi-mint text-status-present"
+                              : isInReview
+                                ? "bg-kpi-peach text-status-leave"
+                                : "bg-secondary text-muted-foreground",
+                          )}
+                        >
+                          {isDone ? "Done" : isInReview ? "Review Requested" : `Due ${h.dueDate}`}
+                        </span>
+                      </div>
+                      <p className="text-sm font-semibold">{h.title}</p>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        {isInReview && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                reviewHomework(h.id, "pending");
+                                toast.info(`Returned "${h.title}" to student`);
+                              }}
+                            >
+                              Return
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                reviewHomework(h.id, "done");
+                                toast.success(`Marked "${h.title}" as Done!`);
+                              }}
+                            >
+                              Accept &amp; Mark Done
+                            </Button>
+                          </>
+                        )}
+                        {h.reviewStatus === "pending" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              reviewHomework(h.id, "done");
+                              toast.success(`Marked "${h.title}" as Done!`);
+                            }}
+                          >
+                            Mark Done
+                          </Button>
+                        )}
+                        {isDone && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              reviewHomework(h.id, "pending");
+                              toast.info(`Reopened "${h.title}"`);
+                            }}
+                          >
+                            Reopen
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <p className="mt-0.5 text-sm font-semibold">{h.title}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

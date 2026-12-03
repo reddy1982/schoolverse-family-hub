@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { MobilePreviewShell } from "@/components/MobilePreviewShell";
 import { ErpProvider } from "@/lib/erp-store";
 
 function NotFoundComponent() {
@@ -82,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "MERLINFLOW – School Management System (ERP)" },
       {
         name: "description",
@@ -136,11 +137,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ErpProvider>
-        <Outlet />
-        <Toaster position="top-center" richColors />
-      </ErpProvider>
-    </QueryClientProvider>
+    <MobilePreviewShell>
+      <QueryClientProvider client={queryClient}>
+        <ErpProvider>
+          <Outlet />
+          <Toaster position="top-center" richColors offset={{ top: 68 }} />
+        </ErpProvider>
+      </QueryClientProvider>
+    </MobilePreviewShell>
   );
 }

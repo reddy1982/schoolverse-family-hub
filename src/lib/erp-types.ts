@@ -2,6 +2,10 @@ export type UserRole = "student" | "faculty" | "admin";
 export type SchoolThemeId = "merlin" | "oakridge" | "sunrise";
 export type AttendanceStatus = "present" | "absent" | "leave";
 export type AttendanceSession = "AM" | "PM";
+export type AttendanceTerm = "Term 1" | "Term 2";
+export type ExamCode = "FA1" | "FA2" | "FA3" | "FA4" | "SA1" | "SA2";
+export type ExamCategory = "Formative" | "Summative";
+export type HomeworkReviewStatus = "pending" | "in_review" | "done";
 
 export interface SchoolTenant {
   code: string;
@@ -28,10 +32,17 @@ export interface StudentProfile {
   name: string;
   className: string;
   rollNo: number;
+  email?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  house?: string;
+  address?: string;
   parentName: string;
   parentPhone: string;
+  guardianEmail?: string;
   bloodGroup: string;
   busRouteId: string;
+  busStop?: string;
   attendancePct: number;
   feePaid: number;
   feePending: number;
@@ -42,6 +53,7 @@ export interface DailyAttendanceEntry {
   id: string;
   studentId: string;
   date: string;
+  term: AttendanceTerm;
   am: AttendanceStatus;
   pm: AttendanceStatus;
 }
@@ -92,6 +104,7 @@ export interface HomeworkItem {
   dueDate: string;
   assignedBy: string;
   completed: boolean;
+  reviewStatus: HomeworkReviewStatus;
 }
 
 export interface SubjectMark {
@@ -104,7 +117,11 @@ export interface SubjectMark {
 export interface ExamResult {
   id: string;
   studentId: string;
+  examCode: ExamCode;
+  category: ExamCategory;
+  termGroup: AttendanceTerm;
   term: string;
+  examDate: string;
   published: boolean;
   subjects: SubjectMark[];
 }
@@ -120,6 +137,8 @@ export interface TimetableSlot {
   tone: "sky" | "lavender" | "mint" | "peach";
 }
 
+export type NoticePriority = "High" | "Medium" | "Low";
+
 export interface NoticeItem {
   id: string;
   title: string;
@@ -127,6 +146,7 @@ export interface NoticeItem {
   date: string;
   audience: "All" | "Parents" | "Faculty";
   category: "Event" | "Fee" | "Exam" | "Holiday";
+  priority: NoticePriority;
 }
 
 export interface BehaviorRecord {
