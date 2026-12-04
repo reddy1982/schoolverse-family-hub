@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Toaster } from "@/components/ui/sonner";
+import { DevicePreviewShell } from "@/components/DevicePreviewShell";
 import { ErpProvider } from "@/lib/erp-store";
 
 function NotFoundComponent() {
@@ -120,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-view-mode="mobile">
       <head>
         <HeadContent />
       </head>
@@ -138,8 +138,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ErpProvider>
-        <Outlet />
-        <Toaster position="top-center" richColors />
+        <DevicePreviewShell>
+          <Outlet />
+        </DevicePreviewShell>
       </ErpProvider>
     </QueryClientProvider>
   );

@@ -11,7 +11,7 @@ import {
   Receipt,
 } from "lucide-react";
 import { toast } from "sonner";
-import { FEE_STRUCTURE, formatINR } from "@/lib/erp-seed";
+import { FEE_STRUCTURE, formatINR, resolveTermFromDate } from "@/lib/erp-seed";
 import { useErp } from "@/lib/erp-store";
 import type { FeeReceipt, StudentProfile } from "@/lib/erp-types";
 import { AttendanceRing } from "./AttendanceRing";
@@ -49,19 +49,27 @@ export function StudentAttendanceView({ student }: { student: StudentProfile }) 
           <span className="text-xs font-medium text-muted-foreground">Morning (AM) • Afternoon (PM)</span>
         </div>
         <div className="divide-y divide-border">
-          {records.map((rec) => (
-            <div key={rec.id} className="flex items-center justify-between py-3 text-sm">
-              <span className="font-medium text-foreground">{rec.date}</span>
-              <div className="flex items-center gap-2">
-                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize", badgeClass(rec.am))}>
-                  AM: {rec.am}
-                </span>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize", badgeClass(rec.pm))}>
-                  PM: {rec.pm}
-                </span>
+          {records.map((rec) => {
+            const term = rec.term ?? resolveTermFromDate(rec.date);
+            return (
+              <div key={rec.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground">{rec.date}</span>
+                  <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-primary">
+                    {term}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize", badgeClass(rec.am))}>
+                    AM: {rec.am}
+                  </span>
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize", badgeClass(rec.pm))}>
+                    PM: {rec.pm}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -16,15 +16,19 @@ import {
   Home,
   IdCard,
   MessageCircleQuestion,
+  Paperclip,
   Sparkles,
+  Upload,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { StudentAttendanceView, StudentBusView, StudentFeesView } from "@/components/StudentViews";
-import { StudentMoreServices, type StudentServiceId } from "@/components/StudentMoreServices";
+import { StudentMoreServices } from "@/components/StudentMoreServices";
+import { TimetableView } from "@/components/TimetableView";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatINR } from "@/lib/erp-seed";
 import { useErp } from "@/lib/erp-store";
 import { cn } from "@/lib/utils";
@@ -45,19 +49,45 @@ export const Route = createFileRoute("/student")({
 
 const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", icon: Home },
-  { id: "academics", label: "Diary & Exams", icon: BookOpen },
-  { id: "timetable", label: "Timetable", icon: CalendarDays },
-  { id: "bus", label: "Bus & Fees", icon: Bus },
+  { id: "diary", label: "Diary", icon: BookOpen },
+  { id: "results", label: "Results", icon: Award },
+  { id: "attendance", label: "Attendance", icon: CalendarCheck },
   { id: "alerts", label: "Services", icon: Bell },
+  { id: "timetable", label: "Timetable", icon: CalendarDays },
+  { id: "bus", label: "Live Bus", icon: Bus },
+  { id: "fees", label: "Fees", icon: CreditCard },
+  { id: "idcard", label: "Digital QR ID", icon: IdCard },
+  { id: "leave", label: "Leave Request", icon: CalendarCheck },
+  { id: "library", label: "Notes & Library", icon: BookMarked },
+  { id: "doubts", label: "Doubt Desk", icon: MessageCircleQuestion },
+  { id: "quiz", label: "Practice Quiz", icon: Sparkles },
+  { id: "hallticket", label: "Hall Tickets", icon: FileCheck2 },
+  { id: "notices", label: "Notice Board", icon: Bell },
+  { id: "feedback", label: "Feedback & Help", icon: HelpCircle },
 ];
 
 function StudentPortal() {
-  const { school, session, students, setActiveChild, homework, toggleHomework, results, timetable, notices } = useErp();
+  const {
+    school,
+    session,
+    students,
+    setActiveChild,
+    homework,
+    toggleHomework,
+    assignmentSubmissions,
+    submitAssignmentWork,
+    results,
+    faMarks,
+    timetable,
+    notices,
+  } = useErp();
+
   const [tab, setTab] = useState("home");
-  const [subView, setSubView] = useState<"diary" | "results" | "attendance">("diary");
-  const [busFeeTab, setBusFeeTab] = useState<"bus" | "fees">("bus");
-  const [moreSvc, setMoreSvc] = useState<StudentServiceId>("idcard");
-  const openMore = (svc: StudentServiceId) => { setMoreSvc(svc); setTab("alerts"); };
+  const [uploadNotes, setUploadNotes] = useState<Record<string, string>>({});
+  const [uploadFiles, setUploadFiles] = useState<Record<string, string>>({});
+  const [uploadFileData, setUploadFileData] = useState<
+    Record<string, { url: string; mimeType: string }>
+  >({});
 
   const siblings = students.filter((s) => s.parentName === "Rao K. (Father)");
   const activeChild =
@@ -65,27 +95,28 @@ function StudentPortal() {
   const childHomework = homework.filter((h) => h.className === activeChild.className);
   const pendingHw = childHomework.filter((h) => !h.completed).length;
   const childResult = results.find((r) => r.studentId === activeChild.id) ?? results[0]!;
+  const childFaMarks = faMarks.filter((m) => m.studentId === activeChild.id);
   const totalMarks = childResult.subjects.reduce((sum, s) => sum + s.marks, 0);
   const maxMarks = childResult.subjects.reduce((sum, s) => sum + s.maxMarks, 0);
   const pct = maxMarks > 0 ? ((totalMarks / maxMarks) * 100).toFixed(1) : "0.0";
 
   const homeServices: ServiceIconItem[] = [
-    { id: "att", label: "AM/PM Attendance", icon: CalendarCheck, tone: "mint", onClick: () => { setTab("academics"); setSubView("attendance"); } },
-    { id: "bus", label: "Live Bus GPS", icon: Bus, tone: "sky", onClick: () => { setTab("bus"); setBusFeeTab("bus"); } },
-    { id: "fees", label: "Fees & Receipts", icon: CreditCard, tone: "peach", onClick: () => { setTab("bus"); setBusFeeTab("fees"); } },
-    { id: "diary", label: "Homework Diary", icon: BookOpen, tone: "lavender", onClick: () => { setTab("academics"); setSubView("diary"); } },
-    { id: "results", label: "Report Cards", icon: Award, tone: "mint", onClick: () => { setTab("academics"); setSubView("results"); } },
+    { id: "att", label: "AM/PM Attendance", icon: CalendarCheck, tone: "mint", onClick: () => setTab("attendance") },
+    { id: "bus", label: "Live Bus GPS", icon: Bus, tone: "sky", onClick: () => setTab("bus") },
+    { id: "fees", label: "Fees & Receipts", icon: CreditCard, tone: "peach", onClick: () => setTab("fees") },
+    { id: "diary", label: "Homework Diary", icon: BookOpen, tone: "lavender", onClick: () => setTab("diary") },
+    { id: "results", label: "Report Cards", icon: Award, tone: "mint", onClick: () => setTab("results") },
     { id: "tt", label: "Timetable", icon: CalendarDays, tone: "sky", onClick: () => setTab("timetable") },
-    { id: "id", label: "Digital QR ID", icon: IdCard, tone: "lavender", onClick: () => openMore("idcard") },
-    { id: "leave", label: "Leave Request", icon: CalendarCheck, tone: "peach", onClick: () => openMore("leave") },
-    { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => openMore("library") },
-    { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => openMore("doubts") },
-    { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => openMore("quiz") },
-    { id: "hall", label: "Hall Tickets", icon: FileCheck2, tone: "peach", onClick: () => openMore("hallticket") },
-    { id: "notices", label: "Notice Board", icon: Bell, tone: "sky", onClick: () => setTab("alerts") },
+    { id: "id", label: "Digital QR ID", icon: IdCard, tone: "lavender", onClick: () => setTab("idcard") },
+    { id: "leave", label: "Leave Request", icon: CalendarCheck, tone: "peach", onClick: () => setTab("leave") },
+    { id: "lib", label: "Notes & Library", icon: BookMarked, tone: "mint", onClick: () => setTab("library") },
+    { id: "doubt", label: "Doubt Desk", icon: MessageCircleQuestion, tone: "sky", onClick: () => setTab("doubts") },
+    { id: "quiz", label: "Practice Quiz", icon: Sparkles, tone: "lavender", onClick: () => setTab("quiz") },
+    { id: "hall", label: "Hall Tickets", icon: FileCheck2, tone: "peach", onClick: () => setTab("hallticket") },
+    { id: "notices", label: "Notice Board", icon: Bell, tone: "sky", onClick: () => setTab("notices") },
     { id: "siblings", label: "Sibling Switcher", icon: Users, tone: "mint", onClick: () => toast.info("Use the top-right sibling toggle to switch children") },
-    { id: "receipts", label: "Online Receipts", icon: Download, tone: "lavender", onClick: () => { setTab("bus"); setBusFeeTab("fees"); } },
-    { id: "feedback", label: "Feedback & Help", icon: HelpCircle, tone: "peach", onClick: () => openMore("feedback") },
+    { id: "receipts", label: "Online Receipts", icon: Download, tone: "lavender", onClick: () => setTab("fees") },
+    { id: "feedback", label: "Feedback & Help", icon: HelpCircle, tone: "peach", onClick: () => setTab("feedback") },
   ];
 
   const siblingSwitcher = (
@@ -145,7 +176,7 @@ function StudentPortal() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <button
               type="button"
-              onClick={() => { setTab("academics"); setSubView("attendance"); }}
+              onClick={() => setTab("attendance")}
               className="rounded-2xl bg-kpi-mint p-4 text-left transition-transform hover:scale-[1.01]"
             >
               <p className="text-xs font-semibold text-muted-foreground">Attendance (AM/PM)</p>
@@ -155,7 +186,7 @@ function StudentPortal() {
 
             <button
               type="button"
-              onClick={() => { setTab("bus"); setBusFeeTab("fees"); }}
+              onClick={() => setTab("fees")}
               className="rounded-2xl bg-kpi-peach p-4 text-left transition-transform hover:scale-[1.01]"
             >
               <p className="text-xs font-semibold text-muted-foreground">Pending Fees</p>
@@ -165,7 +196,7 @@ function StudentPortal() {
 
             <button
               type="button"
-              onClick={() => { setTab("academics"); setSubView("diary"); }}
+              onClick={() => setTab("diary")}
               className="rounded-2xl bg-kpi-lavender p-4 text-left transition-transform hover:scale-[1.01]"
             >
               <p className="text-xs font-semibold text-muted-foreground">Homework Diary</p>
@@ -175,7 +206,7 @@ function StudentPortal() {
 
             <button
               type="button"
-              onClick={() => { setTab("bus"); setBusFeeTab("bus"); }}
+              onClick={() => setTab("bus")}
               className="rounded-2xl bg-kpi-sky p-4 text-left transition-transform hover:scale-[1.01]"
             >
               <p className="text-xs font-semibold text-muted-foreground">Live School Bus</p>
@@ -231,33 +262,19 @@ function StudentPortal() {
         </div>
       )}
 
-      {tab === "academics" && (
+      {tab === "diary" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {([
-              { id: "diary", label: "Diary & Homework" },
-              { id: "results", label: "Exam Results & Report Card" },
-              { id: "attendance", label: "AM/PM Attendance" },
-            ] as const).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSubView(item.id)}
-                className={cn(
-                  "rounded-full px-4 py-2 text-xs font-semibold transition-colors",
-                  subView === item.id ? "bg-primary text-primary-foreground" : "bg-surface border border-border text-foreground",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">Homework & Assignments — {activeChild.className}</h2>
           </div>
-
-          {subView === "diary" && (
-            <div className="grid gap-3 md:grid-cols-2">
-              {childHomework.map((hw) => (
-                <div key={hw.id} className="rounded-2xl border border-border bg-surface p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
+          <div className="grid gap-3 md:grid-cols-2">
+            {childHomework.map((hw) => {
+              const sub = assignmentSubmissions.find(
+                (s) => s.assignmentId === hw.id && s.studentId === activeChild.id,
+              );
+              return (
+                <div key={hw.id} className="rounded-2xl border border-border bg-surface p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-kpi-lavender px-2.5 py-0.5 text-xs font-semibold text-primary">
                       {hw.subject}
                     </span>
@@ -265,8 +282,123 @@ function StudentPortal() {
                       {hw.completed ? "Completed" : `Due ${hw.dueDate}`}
                     </span>
                   </div>
-                  <h3 className="font-display text-base font-bold">{hw.title}</h3>
-                  <p className="text-xs text-muted-foreground">{hw.description}</p>
+                  <div>
+                    <h3 className="font-display text-base font-bold">{hw.title}</h3>
+                    {(hw.unit || hw.topic) && (
+                      <p className="text-xs font-medium text-primary mt-0.5">
+                        {[hw.unit, hw.topic].filter(Boolean).join(" • ")}
+                      </p>
+                    )}
+                    <p className="mt-1 text-xs text-muted-foreground">{hw.description}</p>
+                  </div>
+
+                  {sub && (
+                    <div className="rounded-xl bg-secondary/50 p-2.5 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Paperclip className="h-3 w-3 text-primary" />
+                          {sub.attachmentName}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[10px] font-bold capitalize",
+                            sub.status === "approved"
+                              ? "bg-kpi-mint text-status-present"
+                              : sub.status === "rejected"
+                                ? "bg-destructive/10 text-destructive"
+                                : "bg-kpi-peach text-status-leave",
+                          )}
+                        >
+                          {sub.status}
+                        </span>
+                      </div>
+                      {sub.facultyRemark && (
+                        <p className="text-[11px] text-muted-foreground">Faculty: {sub.facultyRemark}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {(!sub || sub.status === "rejected") && (
+                    <div className="space-y-2 border-t border-border pt-2.5">
+                      <Input
+                        aria-label={`Work note for ${hw.title}`}
+                        value={uploadNotes[hw.id] ?? ""}
+                        onChange={(e) => setUploadNotes((p) => ({ ...p, [hw.id]: e.target.value }))}
+                        placeholder="Add short note about your work..."
+                        className="h-9 text-xs"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent">
+                          <Paperclip className="h-3.5 w-3.5 text-primary" />
+                          <span>{uploadFiles[hw.id] || "Attach File"}</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setUploadFiles((p) => ({ ...p, [hw.id]: file.name }));
+                              const mimeType =
+                                file.type ||
+                                (file.name.toLowerCase().endsWith(".pdf")
+                                  ? "application/pdf"
+                                  : "application/octet-stream");
+                              if (
+                                file.size <= 1_500_000 &&
+                                typeof FileReader !== "undefined"
+                              ) {
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                  if (typeof reader.result === "string") {
+                                    setUploadFileData((p) => ({
+                                      ...p,
+                                      [hw.id]: { url: reader.result as string, mimeType },
+                                    }));
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              } else if (
+                                typeof URL !== "undefined" &&
+                                typeof URL.createObjectURL === "function"
+                              ) {
+                                const objUrl = URL.createObjectURL(file);
+                                setUploadFileData((p) => ({
+                                  ...p,
+                                  [hw.id]: { url: objUrl, mimeType },
+                                }));
+                              }
+                            }}
+                          />
+                        </label>
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            const fileMeta = uploadFileData[hw.id];
+                            submitAssignmentWork({
+                              assignmentId: hw.id,
+                              studentId: activeChild.id,
+                              workNote: uploadNotes[hw.id] ?? "",
+                              attachmentName:
+                                uploadFiles[hw.id] ??
+                                `${activeChild.name.split(" ")[0]?.toLowerCase()}_work.pdf`,
+                              ...(fileMeta
+                                ? {
+                                    attachmentUrl: fileMeta.url,
+                                    attachmentType: fileMeta.mimeType,
+                                  }
+                                : {}),
+                            });
+                            toast.success(`Uploaded work for ${hw.title}`);
+                          }}
+                        >
+                          <Upload className="mr-1 h-3.5 w-3.5" />
+                          {sub?.status === "rejected" ? "Reupload Work" : "Upload Work"}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-xs text-muted-foreground">By {hw.assignedBy}</span>
                     <Button
@@ -282,45 +414,69 @@ function StudentPortal() {
                     </Button>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === "results" && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold">{childResult.term} — Report Card</h3>
+                <p className="text-xs text-muted-foreground">{activeChild.name} • {activeChild.className}</p>
+              </div>
+              <Button size="sm" onClick={() => window.print()}>
+                <Download className="mr-1.5 h-4 w-4" /> Print Report Card
+              </Button>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-xl bg-kpi-peach p-3 text-center">
+                <p className="text-xs text-muted-foreground">Total Marks</p>
+                <p className="font-display text-xl font-bold">{totalMarks} / {maxMarks}</p>
+              </div>
+              <div className="rounded-xl bg-kpi-sky p-3 text-center">
+                <p className="text-xs text-muted-foreground">Percentage</p>
+                <p className="font-display text-xl font-bold text-primary">{pct}%</p>
+              </div>
+              <div className="rounded-xl bg-kpi-mint p-3 text-center">
+                <p className="text-xs text-muted-foreground">Overall Grade</p>
+                <p className="font-display text-xl font-bold text-status-present flex items-center justify-center gap-1">
+                  <Award className="h-4 w-4" /> A+
+                </p>
+              </div>
+            </div>
+            <div className="divide-y divide-border rounded-xl border border-border">
+              {childResult.subjects.map((sub) => (
+                <div key={sub.subject} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                  <span className="font-medium">{sub.subject}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="font-semibold">{sub.marks} / {sub.maxMarks}</span>
+                    <span className="w-8 rounded-md bg-kpi-mint py-0.5 text-center text-xs font-bold text-status-present">
+                      {sub.grade}
+                    </span>
+                  </div>
+                </div>
               ))}
             </div>
-          )}
+          </div>
 
-          {subView === "results" && (
-            <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-bold">{childResult.term} — Report Card</h3>
-                  <p className="text-xs text-muted-foreground">{activeChild.name} • {activeChild.className}</p>
-                </div>
-                <Button size="sm" onClick={() => window.print()}>
-                  <Download className="mr-1.5 h-4 w-4" /> Print Report Card
-                </Button>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl bg-kpi-peach p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Total Marks</p>
-                  <p className="font-display text-xl font-bold">{totalMarks} / {maxMarks}</p>
-                </div>
-                <div className="rounded-xl bg-kpi-sky p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Percentage</p>
-                  <p className="font-display text-xl font-bold text-primary">{pct}%</p>
-                </div>
-                <div className="rounded-xl bg-kpi-mint p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Overall Grade</p>
-                  <p className="font-display text-xl font-bold text-status-present flex items-center justify-center gap-1">
-                    <Award className="h-4 w-4" /> A+
-                  </p>
-                </div>
-              </div>
+          {childFaMarks.length > 0 && (
+            <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+              <h4 className="font-display text-base font-bold">Formative Assessments (Term I / II • FA 1 – FA 4)</h4>
               <div className="divide-y divide-border rounded-xl border border-border">
-                {childResult.subjects.map((sub) => (
-                  <div key={sub.subject} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                    <span className="font-medium">{sub.subject}</span>
-                    <div className="flex items-center gap-4">
-                      <span className="font-semibold">{sub.marks} / {sub.maxMarks}</span>
-                      <span className="w-8 rounded-md bg-kpi-mint py-0.5 text-center text-xs font-bold text-status-present">
-                        {sub.grade}
+                {childFaMarks.map((m) => (
+                  <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                    <div>
+                      <p className="font-semibold">{m.subject}</p>
+                      <p className="text-xs text-muted-foreground">{m.term} • {m.fa}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-semibold">{m.marks} / {m.maxMarks}</span>
+                      <span className="w-8 rounded-md bg-kpi-sky py-0.5 text-center text-xs font-bold text-primary">
+                        {m.grade}
                       </span>
                     </div>
                   </div>
@@ -328,82 +484,80 @@ function StudentPortal() {
               </div>
             </div>
           )}
-
-          {subView === "attendance" && <StudentAttendanceView student={activeChild} />}
         </div>
       )}
 
-      {tab === "timetable" && (
-        <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
-          <h2 className="font-display text-lg font-bold">Class Timetable — {activeChild.className}</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {timetable.map((slot) => (
-              <div
-                key={slot.id}
-                className={cn(
-                  "rounded-2xl p-4 flex items-center justify-between",
-                  slot.tone === "sky" ? "bg-kpi-sky" : slot.tone === "mint" ? "bg-kpi-mint" : slot.tone === "lavender" ? "bg-kpi-lavender" : "bg-kpi-peach",
-                )}
-              >
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground">{slot.day} • {slot.time}</p>
-                  <p className="mt-0.5 font-display text-base font-bold">{slot.subject}</p>
-                  <p className="text-xs text-muted-foreground">{slot.teacher}</p>
-                </div>
-                <span className="rounded-lg bg-surface/80 px-2.5 py-1 text-xs font-semibold">{slot.room}</span>
-              </div>
-            ))}
+      {tab === "attendance" && <StudentAttendanceView student={activeChild} />}
+
+      {tab === "timetable" && <TimetableView fixedClass={activeChild.className} />}
+
+      {tab === "bus" && <StudentBusView student={activeChild} />}
+
+      {tab === "fees" && <StudentFeesView student={activeChild} />}
+
+      {tab === "idcard" && <StudentMoreServices student={activeChild} activeService="idcard" hideNav />}
+
+      {tab === "leave" && <StudentMoreServices student={activeChild} activeService="leave" hideNav />}
+
+      {tab === "library" && <StudentMoreServices student={activeChild} activeService="library" hideNav />}
+
+      {tab === "doubts" && <StudentMoreServices student={activeChild} activeService="doubts" hideNav />}
+
+      {tab === "quiz" && <StudentMoreServices student={activeChild} activeService="quiz" hideNav />}
+
+      {tab === "hallticket" && <StudentMoreServices student={activeChild} activeService="hallticket" hideNav />}
+
+      {tab === "feedback" && <StudentMoreServices student={activeChild} activeService="feedback" hideNav />}
+
+      {tab === "notices" && (
+        <div className="space-y-3">
+          <div>
+            <h2 className="font-display text-lg font-bold">School Notice Board &amp; Circulars</h2>
+            <p className="text-xs text-muted-foreground">
+              Showing general parent circulars and notices specific to {activeChild.className}.
+            </p>
           </div>
-        </div>
-      )}
-
-      {tab === "bus" && (
-        <div className="space-y-4">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setBusFeeTab("bus")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold",
-                busFeeTab === "bus" ? "bg-primary text-primary-foreground" : "bg-surface border border-border",
-              )}
-            >
-              <Bus className="h-3.5 w-3.5" /> Live Bus Tracking
-            </button>
-            <button
-              type="button"
-              onClick={() => setBusFeeTab("fees")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold",
-                busFeeTab === "fees" ? "bg-primary text-primary-foreground" : "bg-surface border border-border",
-              )}
-            >
-              <CreditCard className="h-3.5 w-3.5" /> Fees & Receipts
-            </button>
-          </div>
-          {busFeeTab === "bus" ? <StudentBusView student={activeChild} /> : <StudentFeesView student={activeChild} />}
-        </div>
-      )}
-
-      {tab === "alerts" && (
-        <div className="space-y-6">
-          <StudentMoreServices student={activeChild} activeService={moreSvc} onServiceChange={setMoreSvc} />
-          <div className="space-y-3">
-            <h2 className="font-display text-lg font-bold">School Notice Board & Circulars</h2>
-            {notices.map((n) => (
+          {notices
+            .filter((n) => {
+              if (n.className) return n.className === activeChild.className;
+              return n.audience === "All" || n.audience === "Parents";
+            })
+            .map((n) => (
               <div key={n.id} className="rounded-2xl border border-border bg-surface p-4 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                    {n.category}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                      {n.category}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                        n.className
+                          ? "bg-kpi-mint text-status-present"
+                          : "bg-kpi-sky text-primary",
+                      )}
+                    >
+                      {n.className ? `${n.className} Class Notice` : "School Admin"}
+                    </span>
+                  </div>
                   <span className="text-xs text-muted-foreground">{n.date}</span>
                 </div>
                 <h3 className="font-display text-base font-bold">{n.title}</h3>
                 <p className="text-sm text-muted-foreground">{n.body}</p>
+                {n.publishedBy && (
+                  <p className="text-[11px] text-muted-foreground">Published by {n.publishedBy}</p>
+                )}
               </div>
             ))}
-          </div>
         </div>
+      )}
+
+      {tab === "alerts" && (
+        <ServiceIconGrid
+          title="All Student & Parent Services"
+          subtitle="Tap any module to open it separately"
+          items={homeServices}
+        />
       )}
     </AppShell>
   );
