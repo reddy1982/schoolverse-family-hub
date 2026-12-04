@@ -223,6 +223,10 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   * {
     border-color: var(--color-border);
   }

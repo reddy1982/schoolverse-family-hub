@@ -14,6 +14,7 @@ import type {
   FeeReceipt,
   HomeworkItem,
   NoticeItem,
+  NoticePriority,
   ParentMessage,
   RolePermission,
   SchoolTenant,
@@ -21,6 +22,16 @@ import type {
   StudentProfile,
   TimetableSlot,
 } from "./erp-types";
+
+export const SCHOOL_SUBJECTS = [
+  "Telugu",
+  "Hindi",
+  "English",
+  "Maths",
+  "Science",
+  "Social",
+  "EVS",
+] as const;
 
 export const SCHOOL_TENANTS: SchoolTenant[] = [
   {
@@ -56,24 +67,50 @@ export const SCHOOL_TENANTS: SchoolTenant[] = [
 ];
 
 export const INITIAL_STUDENTS: StudentProfile[] = [
-  { id: "stu-1", admissionNo: "A1024", name: "Aditya Rao", className: "Class X - A", rollNo: 1, parentName: "Rao K. (Father)", parentPhone: "+91 98765 43210", bloodGroup: "O+", busRouteId: "bus-1", attendancePct: 94, feePaid: 45000, feePending: 5000, status: "active" },
-  { id: "stu-2", admissionNo: "A1025", name: "Ananya Rao", className: "Class VI - B", rollNo: 14, parentName: "Rao K. (Father)", parentPhone: "+91 98765 43210", bloodGroup: "O+", busRouteId: "bus-1", attendancePct: 96, feePaid: 38000, feePending: 0, status: "active" },
-  { id: "stu-3", admissionNo: "A1026", name: "Bhavana K", className: "Class X - A", rollNo: 2, parentName: "Kiran K.", parentPhone: "+91 98675 55432", bloodGroup: "B+", busRouteId: "bus-2", attendancePct: 91, feePaid: 40000, feePending: 10000, status: "active" },
-  { id: "stu-4", admissionNo: "A1027", name: "Charan S", className: "Class X - A", rollNo: 3, parentName: "Suresh S.", parentPhone: "+91 93456 78120", bloodGroup: "A+", busRouteId: "bus-2", attendancePct: 89, feePaid: 50000, feePending: 0, status: "active" },
-  { id: "stu-5", admissionNo: "A1028", name: "Deepika P", className: "Class X - A", rollNo: 4, parentName: "Prakash P.", parentPhone: "+91 91234 56789", bloodGroup: "AB+", busRouteId: "bus-1", attendancePct: 95, feePaid: 45000, feePending: 5000, status: "active" },
-  { id: "stu-6", admissionNo: "A1029", name: "Eshwar G", className: "Class IX - B", rollNo: 8, parentName: "Ganesh G.", parentPhone: "+91 99887 76655", bloodGroup: "O-", busRouteId: "bus-3", attendancePct: 88, feePaid: 42000, feePending: 8000, status: "active" },
+  { id: "stu-1", admissionNo: "A1024", name: "Aditya Rao", className: "Class X - A", rollNo: 1, email: "aditya.rao@merlinflow.edu.in", dateOfBirth: "14 Mar 2011", gender: "Male", house: "Sapphire Blue", address: "Plot 42, Jubilee Hills Rd 12, Hyderabad – 500033", parentName: "Rao K. (Father)", parentPhone: "+91 98765 43210", guardianEmail: "rao.family@merlinflow.in", bloodGroup: "O+", busRouteId: "bus-1", busStop: "Film Nagar Cross", attendancePct: 94, feePaid: 45000, feePending: 5000, status: "active" },
+  { id: "stu-2", admissionNo: "A1025", name: "Ananya Rao", className: "Class VI - B", rollNo: 14, email: "ananya.rao@merlinflow.edu.in", dateOfBirth: "22 Aug 2015", gender: "Female", house: "Emerald Green", address: "Plot 42, Jubilee Hills Rd 12, Hyderabad – 500033", parentName: "Rao K. (Father)", parentPhone: "+91 98765 43210", guardianEmail: "rao.family@merlinflow.in", bloodGroup: "O+", busRouteId: "bus-1", busStop: "Film Nagar Cross", attendancePct: 96, feePaid: 38000, feePending: 0, status: "active" },
+  { id: "stu-3", admissionNo: "A1026", name: "Bhavana K", className: "Class X - A", rollNo: 2, email: "bhavana.k@merlinflow.edu.in", dateOfBirth: "09 Nov 2011", gender: "Female", house: "Ruby Red", address: "Villa 18, Kondapur Main Rd, Hyderabad – 500084", parentName: "Kiran K.", parentPhone: "+91 98675 55432", guardianEmail: "kiran.k@merlinflow.in", bloodGroup: "B+", busRouteId: "bus-2", busStop: "Gachibowli Circle", attendancePct: 91, feePaid: 40000, feePending: 10000, status: "active" },
+  { id: "stu-4", admissionNo: "A1027", name: "Charan S", className: "Class X - A", rollNo: 3, email: "charan.s@merlinflow.edu.in", dateOfBirth: "19 Jan 2011", gender: "Male", house: "Topaz Gold", address: "Apt 404, Madhapur Hitech City, Hyderabad – 500081", parentName: "Suresh S.", parentPhone: "+91 93456 78120", guardianEmail: "suresh.s@merlinflow.in", bloodGroup: "A+", busRouteId: "bus-2", busStop: "Gachibowli Circle", attendancePct: 89, feePaid: 50000, feePending: 0, status: "active" },
+  { id: "stu-5", admissionNo: "A1028", name: "Deepika P", className: "Class X - A", rollNo: 4, email: "deepika.p@merlinflow.edu.in", dateOfBirth: "03 Jun 2011", gender: "Female", house: "Sapphire Blue", address: "12-4, Banjara Hills Rd 5, Hyderabad – 500034", parentName: "Prakash P.", parentPhone: "+91 91234 56789", guardianEmail: "prakash.p@merlinflow.in", bloodGroup: "AB+", busRouteId: "bus-1", busStop: "Banjara Hills Rd 12", attendancePct: 95, feePaid: 45000, feePending: 5000, status: "active" },
+  { id: "stu-6", admissionNo: "A1029", name: "Eshwar G", className: "Class IX - B", rollNo: 8, email: "eshwar.g@merlinflow.edu.in", dateOfBirth: "27 Sep 2012", gender: "Male", house: "Emerald Green", address: "Plot 9, Manikonda Lanco Hills, Hyderabad – 500089", parentName: "Ganesh G.", parentPhone: "+91 99887 76655", guardianEmail: "ganesh.g@merlinflow.in", bloodGroup: "O-", busRouteId: "bus-3", busStop: "Madhapur Metro", attendancePct: 88, feePaid: 42000, feePending: 8000, status: "active" },
 ];
 
 export const INITIAL_ATTENDANCE: DailyAttendanceEntry[] = [
-  { id: "att-1", studentId: "stu-1", date: "2026-12-02", am: "present", pm: "present" },
-  { id: "att-2", studentId: "stu-2", date: "2026-12-02", am: "present", pm: "present" },
-  { id: "att-3", studentId: "stu-3", date: "2026-12-02", am: "present", pm: "present" },
-  { id: "att-4", studentId: "stu-4", date: "2026-12-02", am: "present", pm: "absent" },
-  { id: "att-5", studentId: "stu-5", date: "2026-12-02", am: "present", pm: "present" },
-  { id: "att-6", studentId: "stu-1", date: "2026-12-01", am: "present", pm: "present" },
-  { id: "att-7", studentId: "stu-1", date: "2026-11-30", am: "present", pm: "leave" },
-  { id: "att-8", studentId: "stu-1", date: "2026-11-29", am: "absent", pm: "absent" },
-  { id: "att-9", studentId: "stu-2", date: "2026-12-01", am: "present", pm: "present" },
+  // Term 2 (Nov – Dec 2026): Aditya Rao -> 13 Present, 5 Absent, 2 Leave (20 sessions = 65%)
+  { id: "att-t2-1", studentId: "stu-1", date: "2026-12-02", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-t2-2", studentId: "stu-1", date: "2026-12-01", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-t2-3", studentId: "stu-1", date: "2026-11-30", term: "Term 2", am: "present", pm: "leave" },
+  { id: "att-t2-4", studentId: "stu-1", date: "2026-11-29", term: "Term 2", am: "absent", pm: "absent" },
+  { id: "att-t2-5", studentId: "stu-1", date: "2026-11-27", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-t2-6", studentId: "stu-1", date: "2026-11-26", term: "Term 2", am: "present", pm: "absent" },
+  { id: "att-t2-7", studentId: "stu-1", date: "2026-11-25", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-t2-8", studentId: "stu-1", date: "2026-11-24", term: "Term 2", am: "leave", pm: "absent" },
+  { id: "att-t2-9", studentId: "stu-1", date: "2026-11-22", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-t2-10", studentId: "stu-1", date: "2026-11-21", term: "Term 2", am: "present", pm: "absent" },
+
+  // Term 1 (Jun – Oct 2026): Aditya Rao -> 27 Present, 2 Absent, 1 Leave (30 sessions = 90%)
+  { id: "att-t1-1", studentId: "stu-1", date: "2026-10-22", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-2", studentId: "stu-1", date: "2026-10-21", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-3", studentId: "stu-1", date: "2026-10-20", term: "Term 1", am: "present", pm: "leave" },
+  { id: "att-t1-4", studentId: "stu-1", date: "2026-10-18", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-5", studentId: "stu-1", date: "2026-10-16", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-6", studentId: "stu-1", date: "2026-10-14", term: "Term 1", am: "absent", pm: "present" },
+  { id: "att-t1-7", studentId: "stu-1", date: "2026-10-11", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-8", studentId: "stu-1", date: "2026-10-08", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-9", studentId: "stu-1", date: "2026-09-25", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-10", studentId: "stu-1", date: "2026-09-22", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-11", studentId: "stu-1", date: "2026-09-18", term: "Term 1", am: "present", pm: "absent" },
+  { id: "att-t1-12", studentId: "stu-1", date: "2026-09-12", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-13", studentId: "stu-1", date: "2026-08-28", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-14", studentId: "stu-1", date: "2026-08-19", term: "Term 1", am: "present", pm: "present" },
+  { id: "att-t1-15", studentId: "stu-1", date: "2026-07-15", term: "Term 1", am: "present", pm: "present" },
+
+  // Other students
+  { id: "att-2", studentId: "stu-2", date: "2026-12-02", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-3", studentId: "stu-3", date: "2026-12-02", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-4", studentId: "stu-4", date: "2026-12-02", term: "Term 2", am: "present", pm: "absent" },
+  { id: "att-5", studentId: "stu-5", date: "2026-12-02", term: "Term 2", am: "present", pm: "present" },
+  { id: "att-9", studentId: "stu-2", date: "2026-12-01", term: "Term 2", am: "present", pm: "present" },
 ];
 
 export const INITIAL_BUS_ROUTES: BusRoute[] = [
@@ -133,11 +170,11 @@ export const INITIAL_RECEIPTS: FeeReceipt[] = [
 ];
 
 export const INITIAL_HOMEWORK: HomeworkItem[] = [
-  { id: "hw-1", className: "Class X - A", subject: "Mathematics", unit: "Unit 4: Algebra", topic: "Quadratic Equations & Factorization", title: "Quadratic Equations — Exercise 4.3", description: "Solve Q1 to Q8 in your classwork notebook and show full factorization steps.", dueDate: "04 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false },
-  { id: "hw-2", className: "Class X - A", subject: "Science", unit: "Unit 3: Organic Chemistry", topic: "Carbon & Its Compounds", title: "Carbon & Its Compounds Worksheet", description: "Draw electron dot structures for methane, ethane, and ethanoic acid.", dueDate: "05 Dec 2026", assignedBy: "Aravind Kumar", completed: false },
-  { id: "hw-3", className: "Class X - A", subject: "English", unit: "Unit 2: Formal Composition", topic: "Official Letters", title: "Formal Letter Writing Practice", description: "Write a letter to the Municipal Commissioner on rainwater harvesting.", dueDate: "03 Dec 2026", assignedBy: "Leela Nair", completed: true },
-  { id: "hw-4", className: "Class VI - B", subject: "Mathematics", unit: "Unit 3: Number Systems", topic: "Fractions & Decimals", title: "Fractions & Decimals Drill", description: "Complete workbook page 42 (Problems 1–10).", dueDate: "04 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false },
-  { id: "hw-5", className: "Class IX - B", subject: "Mathematics", unit: "Unit 5: Geometry", topic: "Triangles & Congruence", title: "Triangle Congruence Proofs", description: "Prove SAS and ASA congruence exercises 1–5.", dueDate: "06 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false },
+  { id: "hw-1", className: "Class X - A", subject: "Mathematics", unit: "Unit 4: Algebra", topic: "Quadratic Equations & Factorization", title: "Quadratic Equations — Exercise 4.3", description: "Solve Q1 to Q8 in your classwork notebook and show full factorization steps.", dueDate: "04 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false, reviewStatus: "pending" },
+  { id: "hw-2", className: "Class X - A", subject: "Science", unit: "Unit 3: Organic Chemistry", topic: "Carbon & Its Compounds", title: "Carbon & Its Compounds Worksheet", description: "Draw electron dot structures for methane, ethane, and ethanoic acid.", dueDate: "05 Dec 2026", assignedBy: "Aravind Kumar", completed: false, reviewStatus: "in_review" },
+  { id: "hw-3", className: "Class X - A", subject: "English", unit: "Unit 2: Formal Composition", topic: "Official Letters", title: "Formal Letter Writing Practice", description: "Write a letter to the Municipal Commissioner on rainwater harvesting.", dueDate: "03 Dec 2026", assignedBy: "Leela Nair", completed: true, reviewStatus: "done" },
+  { id: "hw-4", className: "Class VI - B", subject: "Mathematics", unit: "Unit 3: Number Systems", topic: "Fractions & Decimals", title: "Fractions & Decimals Drill", description: "Complete workbook page 42 (Problems 1–10).", dueDate: "04 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false, reviewStatus: "pending" },
+  { id: "hw-5", className: "Class IX - B", subject: "Mathematics", unit: "Unit 5: Geometry", topic: "Triangles & Congruence", title: "Triangle Congruence Proofs", description: "Prove SAS and ASA congruence exercises 1–5.", dueDate: "06 Dec 2026", assignedBy: "Dr. Priya Menon", completed: false, reviewStatus: "pending" },
 ];
 
 export const INITIAL_SUBMISSIONS: AssignmentSubmission[] = [
@@ -232,29 +269,231 @@ export const INITIAL_SUBMISSIONS: AssignmentSubmission[] = [
 
 export const INITIAL_RESULTS: ExamResult[] = [
   {
-    id: "res-1",
+    id: "res-stu1-fa1",
     studentId: "stu-1",
-    term: "Term Exam – I (2026)",
+    examCode: "FA1",
+    category: "Formative",
+    termGroup: "Term 1",
+    term: "Formative Assessment – I (FA-1)",
+    examDate: "Jul 2026",
     published: true,
     subjects: [
-      { subject: "Mathematics", marks: 98, maxMarks: 100, grade: "A+" },
-      { subject: "Science", marks: 94, maxMarks: 100, grade: "A+" },
-      { subject: "Social Studies", marks: 92, maxMarks: 100, grade: "A+" },
-      { subject: "English", marks: 91, maxMarks: 100, grade: "A+" },
-      { subject: "Hindi / 2nd Lang", marks: 95, maxMarks: 100, grade: "A+" },
+      { subject: "Telugu", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "Hindi", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "English", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "Social", marks: 16, maxMarks: 20, grade: "A" },
+      { subject: "EVS", marks: 19, maxMarks: 20, grade: "A+" },
     ],
   },
   {
-    id: "res-2",
-    studentId: "stu-2",
-    term: "Term Exam – I (2026)",
+    id: "res-stu1-fa2",
+    studentId: "stu-1",
+    examCode: "FA2",
+    category: "Formative",
+    termGroup: "Term 1",
+    term: "Formative Assessment – II (FA-2)",
+    examDate: "Aug 2026",
     published: true,
     subjects: [
-      { subject: "Mathematics", marks: 95, maxMarks: 100, grade: "A+" },
-      { subject: "Science", marks: 92, maxMarks: 100, grade: "A+" },
+      { subject: "Telugu", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "Maths", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "EVS", marks: 19, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu1-sa1",
+    studentId: "stu-1",
+    examCode: "SA1",
+    category: "Summative",
+    termGroup: "Term 1",
+    term: "Summative Assessment – I (SA-1)",
+    examDate: "Oct 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 91, maxMarks: 100, grade: "A+" },
+      { subject: "Hindi", marks: 93, maxMarks: 100, grade: "A+" },
+      { subject: "English", marks: 90, maxMarks: 100, grade: "A+" },
+      { subject: "Maths", marks: 95, maxMarks: 100, grade: "A+" },
+      { subject: "Science", marks: 91, maxMarks: 100, grade: "A+" },
+      { subject: "Social", marks: 88, maxMarks: 100, grade: "A" },
+      { subject: "EVS", marks: 94, maxMarks: 100, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu1-fa3",
+    studentId: "stu-1",
+    examCode: "FA3",
+    category: "Formative",
+    termGroup: "Term 2",
+    term: "Formative Assessment – III (FA-3)",
+    examDate: "Nov 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "EVS", marks: 19, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu1-fa4",
+    studentId: "stu-1",
+    examCode: "FA4",
+    category: "Formative",
+    termGroup: "Term 2",
+    term: "Formative Assessment – IV (FA-4)",
+    examDate: "Jan 2027",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 20, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "EVS", marks: 20, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu1-sa2",
+    studentId: "stu-1",
+    examCode: "SA2",
+    category: "Summative",
+    termGroup: "Term 2",
+    term: "Summative Assessment – II (SA-2)",
+    examDate: "Mar 2027",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 93, maxMarks: 100, grade: "A+" },
+      { subject: "Hindi", marks: 95, maxMarks: 100, grade: "A+" },
+      { subject: "English", marks: 91, maxMarks: 100, grade: "A+" },
+      { subject: "Maths", marks: 98, maxMarks: 100, grade: "A+" },
+      { subject: "Science", marks: 94, maxMarks: 100, grade: "A+" },
+      { subject: "Social", marks: 92, maxMarks: 100, grade: "A+" },
+      { subject: "EVS", marks: 96, maxMarks: 100, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-fa1",
+    studentId: "stu-2",
+    examCode: "FA1",
+    category: "Formative",
+    termGroup: "Term 1",
+    term: "Formative Assessment – I (FA-1)",
+    examDate: "Jul 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 17, maxMarks: 20, grade: "A" },
+      { subject: "EVS", marks: 19, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-fa2",
+    studentId: "stu-2",
+    examCode: "FA2",
+    category: "Formative",
+    termGroup: "Term 1",
+    term: "Formative Assessment – II (FA-2)",
+    examDate: "Aug 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "EVS", marks: 20, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-sa1",
+    studentId: "stu-2",
+    examCode: "SA1",
+    category: "Summative",
+    termGroup: "Term 1",
+    term: "Summative Assessment – I (SA-1)",
+    examDate: "Oct 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 94, maxMarks: 100, grade: "A+" },
+      { subject: "Hindi", marks: 93, maxMarks: 100, grade: "A+" },
       { subject: "English", marks: 96, maxMarks: 100, grade: "A+" },
-      { subject: "Social Studies", marks: 89, maxMarks: 100, grade: "A" },
-      { subject: "Computer Science", marks: 97, maxMarks: 100, grade: "A+" },
+      { subject: "Maths", marks: 95, maxMarks: 100, grade: "A+" },
+      { subject: "Science", marks: 92, maxMarks: 100, grade: "A+" },
+      { subject: "Social", marks: 89, maxMarks: 100, grade: "A" },
+      { subject: "EVS", marks: 97, maxMarks: 100, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-fa3",
+    studentId: "stu-2",
+    examCode: "FA3",
+    category: "Formative",
+    termGroup: "Term 2",
+    term: "Formative Assessment – III (FA-3)",
+    examDate: "Nov 2026",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "EVS", marks: 19, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-fa4",
+    studentId: "stu-2",
+    examCode: "FA4",
+    category: "Formative",
+    termGroup: "Term 2",
+    term: "Formative Assessment – IV (FA-4)",
+    examDate: "Jan 2027",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Hindi", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "English", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Maths", marks: 20, maxMarks: 20, grade: "A+" },
+      { subject: "Science", marks: 19, maxMarks: 20, grade: "A+" },
+      { subject: "Social", marks: 18, maxMarks: 20, grade: "A+" },
+      { subject: "EVS", marks: 20, maxMarks: 20, grade: "A+" },
+    ],
+  },
+  {
+    id: "res-stu2-sa2",
+    studentId: "stu-2",
+    examCode: "SA2",
+    category: "Summative",
+    termGroup: "Term 2",
+    term: "Summative Assessment – II (SA-2)",
+    examDate: "Mar 2027",
+    published: true,
+    subjects: [
+      { subject: "Telugu", marks: 95, maxMarks: 100, grade: "A+" },
+      { subject: "Hindi", marks: 94, maxMarks: 100, grade: "A+" },
+      { subject: "English", marks: 96, maxMarks: 100, grade: "A+" },
+      { subject: "Maths", marks: 97, maxMarks: 100, grade: "A+" },
+      { subject: "Science", marks: 94, maxMarks: 100, grade: "A+" },
+      { subject: "Social", marks: 91, maxMarks: 100, grade: "A+" },
+      { subject: "EVS", marks: 98, maxMarks: 100, grade: "A+" },
     ],
   },
 ];
@@ -271,6 +510,8 @@ export const INITIAL_TIMETABLE: TimetableSlot[] = [
   { id: "tt-4", day: "Wed", time: "01:00 – 01:50 PM", subject: "Social Studies", className: "Class X - A", room: "Room 204", teacher: "Meera Joshi", tone: "peach" },
   { id: "tt-5", day: "Thu", time: "09:00 – 09:50 AM", subject: "Mathematics", className: "Class VI - B", room: "Room 105", teacher: "Dr. Priya Menon", tone: "sky" },
   { id: "tt-6", day: "Thu", time: "10:00 – 10:50 AM", subject: "Computer Science", className: "Class X - A", room: "Comp Lab", teacher: "Rakesh S", tone: "lavender" },
+  { id: "tt-7", day: "Thu", time: "11:10 – 12:00 PM", subject: "EVS", className: "Class X - A", room: "Eco Lab", teacher: "Aravind Kumar", tone: "mint" },
+  { id: "tt-th1", day: "Thu", time: "01:00 – 01:50 PM", subject: "Telugu", className: "Class X - A", room: "Room 201", teacher: "Srinivasulu R", tone: "peach" },
   { id: "tt-f1", day: "Fri", time: "09:00 – 09:50 AM", subject: "Mathematics", className: "Class X - A", room: "Room 201", teacher: "Dr. Priya Menon", tone: "mint" },
   { id: "tt-f2", day: "Fri", time: "11:10 – 12:00 PM", subject: "Mathematics", className: "Class IX - B", room: "Room 109", teacher: "Dr. Priya Menon", tone: "sky" },
   { id: "tt-f3", day: "Fri", time: "01:00 – 01:50 PM", subject: "Science", className: "Class VI - B", room: "Room 105", teacher: "Aravind Kumar", tone: "peach" },
@@ -288,7 +529,7 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     category: "Event",
     publishedBy: "School Administration",
     senderRole: "Admin",
-    priority: "Important",
+    priority: "Low",
   },
   {
     id: "not-2",
@@ -299,7 +540,7 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     category: "Fee",
     publishedBy: "Accounts & Administration",
     senderRole: "Admin",
-    priority: "Normal",
+    priority: "Medium",
   },
   {
     id: "not-3",
@@ -310,7 +551,7 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     category: "Exam",
     publishedBy: "Principal Office",
     senderRole: "Admin",
-    priority: "Important",
+    priority: "High",
   },
   {
     id: "not-4",
@@ -321,8 +562,11 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     category: "Event",
     publishedBy: "School Administration",
     senderRole: "Admin",
-    priority: "Important",
+    priority: "High",
   },
+];
+
+export const INITIAL_CLASS_NOTICES: NoticeItem[] = [
   {
     id: "not-5",
     title: "Class X - A Practical Graph Sheets Reminder",
@@ -333,7 +577,7 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     className: "Class X - A",
     publishedBy: "Dr. Priya Menon (Class Teacher)",
     senderRole: "Class Teacher",
-    priority: "Normal",
+    priority: "Medium",
   },
   {
     id: "not-6",
@@ -345,7 +589,7 @@ export const INITIAL_NOTICES: NoticeItem[] = [
     className: "Class VI - B",
     publishedBy: "Aravind Kumar (Class Teacher)",
     senderRole: "Class Teacher",
-    priority: "Normal",
+    priority: "Medium",
   },
 ];
 
@@ -494,6 +738,30 @@ export const INITIAL_STAFF: StaffMember[] = [
     isClassTeacher: false,
     teachingSubjects: [],
   },
+  {
+    id: "stf-6",
+    empId: "F1031",
+    name: "Srinivasulu R",
+    subject: "Telugu & Hindi",
+    category: "Teaching",
+    phone: "+91 98450 77121",
+    email: "telugu.dept@merlinflow.in",
+    status: "Present",
+    isClassTeacher: false,
+    teachingSubjects: ["Telugu", "Hindi"],
+  },
+  {
+    id: "stf-7",
+    empId: "N2005",
+    name: "Meenakshi Iyer",
+    subject: "Librarian",
+    category: "Non-Teaching",
+    phone: "+91 98450 88122",
+    email: "library@merlinflow.in",
+    status: "Present",
+    isClassTeacher: false,
+    teachingSubjects: [],
+  },
 ];
 
 export const INITIAL_ADMISSIONS: AdmissionEnquiry[] = [
@@ -518,6 +786,19 @@ export function calculateGrade(marks: number, maxMarks = 100): string {
   if (pct >= 60) return "B";
   if (pct >= 45) return "C";
   return "D";
+}
+
+export const NOTICE_PRIORITY_RANK: Record<NoticePriority, number> = {
+  High: 0,
+  Medium: 1,
+  Low: 2,
+};
+
+/** Orders school notices strictly from High -> Medium -> Low priority while preserving order within each tier. */
+export function sortNoticesByPriority(notices: NoticeItem[]): NoticeItem[] {
+  return [...notices].sort(
+    (a, b) => NOTICE_PRIORITY_RANK[a.priority] - NOTICE_PRIORITY_RANK[b.priority],
+  );
 }
 
 export function formatINR(amount: number): string {
@@ -677,7 +958,13 @@ export function buildInitialAttendanceBatches(
   for (const entry of attendance) {
     const stu = studentMap.get(entry.studentId);
     if (!stu) continue;
-    const term = entry.term ?? resolveTermFromDate(entry.date);
+    const rawTerm = entry.term;
+    const term: AttendanceTerm =
+      rawTerm === "Term I" || rawTerm === "Term 1"
+        ? "Term I"
+        : rawTerm === "Term II" || rawTerm === "Term 2"
+          ? "Term II"
+          : resolveTermFromDate(entry.date);
     for (const session of ["AM", "PM"] as const) {
       const key = getAttendanceBatchKey(stu.className, entry.date, session);
       if (seen.has(key)) continue;

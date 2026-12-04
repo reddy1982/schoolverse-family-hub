@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { Bus, CreditCard, Megaphone, Plus, ShieldCheck } from "lucide-react";
+import { Bus, CreditCard, Megaphone, MessageSquareHeart, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { FEE_STRUCTURE, formatINR } from "@/lib/erp-seed";
+import { FEE_STRUCTURE, formatINR, sortNoticesByPriority } from "@/lib/erp-seed";
 import { useErp } from "@/lib/erp-store";
-import type { FeeReceipt, NoticeItem, RolePermission } from "@/lib/erp-types";
+import type { FeeReceipt, NoticeItem, NoticePriority, RolePermission } from "@/lib/erp-types";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Switch } from "./ui/switch";
+import { cn } from "@/lib/utils";
 
 export function AdminFeesView() {
   const { students, receipts, payFee } = useErp();
@@ -112,10 +113,18 @@ export function AdminTransportView() {
 }
 
 export function AdminCircularsPermissionsView() {
-  const { notices, addNotice, permissions, togglePermission } = useErp();
+  const {
+    notices,
+    addNotice,
+    permissions,
+    togglePermission,
+    teacherFeedbacks,
+    acknowledgeTeacherFeedback,
+  } = useErp();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState<NoticeItem["audience"]>("All");
+  const [priority, setPriority] = useState<NoticePriority>("High");
 
   const handlePublish = (e: FormEvent) => {
     e.preventDefault();
@@ -127,18 +136,17 @@ export function AdminCircularsPermissionsView() {
       category: "Event",
       publishedBy: "School Administration",
       senderRole: "Admin",
-      priority: "Normal",
+      priority,
     });
     setTitle("");
     setBody("");
-    toast.success(`Circular broadcast to ${audience}`);
+    toast.success(`${priority} priority circular broadcast to ${audience}`);
   };
 
   const permKeys: { key: keyof Omit<RolePermission, "role">; label: string }[] = [
     { key: "attendance", label: "Attendance" },
     { key: "fees", label: "Fees" },
     { key: "exams", label: "Exams" },
-    { key: "transport", label: "Bus" },
     { key: "circulars", label: "Circulars" },
     { key: "admissions", label: "Admissions" },
   ];
@@ -171,6 +179,26 @@ export function AdminCircularsPermissionsView() {
               <option value="Faculty">Faculty Only</option>
             </select>
           </div>
+          <div className="space-y-1">
+            <Label>Notice Priority</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {(["High", "Medium", "Low"] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setPriority(tier)}
+                  className={cn(
+                    "min-h-10 rounded-lg border text-xs font-bold transition",
+                    priority === tier
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-foreground",
+                  )}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+          </div>
           <Button type="submit" className="w-full rounded-xl">
             <Plus className="mr-1.5 h-4 w-4" /> Send Circular
           </Button>
@@ -178,10 +206,10 @@ export function AdminCircularsPermissionsView() {
 
         <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
           <h3 className="font-display text-base font-bold">Recent Circulars ({notices.length})</h3>
-          {notices.slice(0, 4).map((n) => (
+          {sortNoticesByPriority(notices).slice(0, 4).map((n) => (
             <div key={n.id} className="rounded-xl border border-border p-3">
-              <div className="flex justify-between text-xs font-semibold text-primary">
-                <span>{n.audience}</span>
+              <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-primary">
+                <span>{n.priority} Priority &bull; {n.audience}</span>
                 <span className="text-muted-foreground">{n.date}</span>
               </div>
               <p className="text-sm font-semibold">{n.title}</p>
@@ -224,6 +252,65 @@ export function AdminCircularsPermissionsView() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-base font-bold flex items-center gap-2">
+            <MessageSquareHeart className="h-4 w-4 text-primary" /> Subject Teacher Feedback &amp; Ratings ({teacherFeedbacks.length})
+          </h3>
+          <span className="text-xs font-semibold text-muted-foreground">
+            {teacherFeedbacks.filter((f) => f.status === "Submitted").length} awaiting acknowledgement
+          </span>
+        </div>
+        <div className="space-y-2.5">
+          {teacherFeedbacks.map((fb) => (
+            <div
+              key={fb.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5 text-sm"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                    {fb.subject}
+                  </span>
+                  <span className="font-bold">{fb.teacherName}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-xs font-bold",
+                      fb.rating === "Excellent"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : fb.rating === "Good"
+                          ? "bg-sky-100 text-sky-800"
+                          : "bg-amber-100 text-amber-800",
+                    )}
+                  >
+                    {fb.rating}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">{fb.comment}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  From {fb.studentName} ({fb.className}) &bull; {fb.date}
+                </p>
+              </div>
+              {fb.status === "Submitted" ? (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    acknowledgeTeacherFeedback(fb.id);
+                    toast.success(`Acknowledged feedback for ${fb.teacherName}`);
+                  }}
+                >
+                  Acknowledge
+                </Button>
+              ) : (
+                <span className="rounded-full bg-kpi-mint px-2.5 py-0.5 text-xs font-bold text-status-present">
+                  Acknowledged
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Bell, Lock, Megaphone, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useErp } from "@/lib/erp-store";
-import type { NoticeItem } from "@/lib/erp-types";
+import type { NoticeItem, NoticePriority } from "@/lib/erp-types";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -19,7 +19,7 @@ export function FacultyNoticeBoardView() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<NoticeItem["category"]>("Event");
-  const [priority, setPriority] = useState<"Normal" | "Important">("Normal");
+  const [priority, setPriority] = useState<NoticePriority>("Medium");
 
   // Feed filters
   const [scopeFilter, setScopeFilter] = useState<NoticeScopeFilter>("All");
@@ -78,7 +78,7 @@ export function FacultyNoticeBoardView() {
     });
     setTitle("");
     setBody("");
-    setPriority("Normal");
+    setPriority("Medium");
     toast.success(`Notice published exclusively to ${assignedClass} students & parents.`);
   };
 
@@ -171,11 +171,12 @@ export function FacultyNoticeBoardView() {
                     id="notice-priority"
                     aria-label="Notice Priority"
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value as "Normal" | "Important")}
+                    onChange={(e) => setPriority(e.target.value as NoticePriority)}
                     className="flex h-9 w-full rounded-xl border border-input bg-background px-2.5 text-xs font-semibold"
                   >
-                    <option value="Normal">Normal</option>
-                    <option value="Important">Important</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
                   </select>
                 </div>
               </div>
@@ -299,9 +300,9 @@ export function FacultyNoticeBoardView() {
                         >
                           {n.className ? `${n.className} Only` : "Official Admin"}
                         </span>
-                        {n.priority === "Important" && (
+                        {n.priority === "High" && (
                           <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold text-destructive">
-                            Important
+                            High Priority
                           </span>
                         )}
                       </div>

@@ -46,6 +46,8 @@ export function AdminMoreServices({
     libraryBooks: rawLibraryBooks,
     issueLibraryBook,
     returnLibraryBook,
+    reviewLibraryBookRequest,
+    librarianUpdateBook,
     supportTickets: rawSupportTickets,
     updateSupportTicketStatus,
   } = useErp();
@@ -57,6 +59,10 @@ export function AdminMoreServices({
   const supportTickets = useMemo(
     () => (Array.isArray(rawSupportTickets) ? rawSupportTickets : []),
     [rawSupportTickets],
+  );
+  const pendingLibraryReviews = books.filter((b) => Boolean(b.pendingAction));
+  const sortedLibraryBooks = [...books].sort(
+    (a, b) => Number(Boolean(b.pendingAction)) - Number(Boolean(a.pendingAction)),
   );
   const [ticketReplyById, setTicketReplyById] = useState<Record<string, string>>({});
   const [localActive, setLocalActive] = useState<AdminServiceId>(activeService);
@@ -81,7 +87,11 @@ export function AdminMoreServices({
     { id: "academic", label: "Academic Setup", icon: BookMarked },
     { id: "payroll", label: "HR & Payroll", icon: Wallet },
     { id: "expenses", label: "Accounts & Dues", icon: ReceiptText },
-    { id: "library", label: "Library", icon: BookMarked },
+    {
+      id: "library",
+      label: pendingLibraryReviews.length > 0 ? `Librarian (${pendingLibraryReviews.length})` : "Librarian Desk",
+      icon: BookMarked,
+    },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2 },
     { id: "cms", label: "Website CMS", icon: Globe },
@@ -341,32 +351,107 @@ export function AdminMoreServices({
       )}
 
       {active === "library" && (
-        <div className="rounded-2xl border border-border bg-surface p-5 space-y-2.5">
-          <h3 className="font-display text-base font-bold">Library Catalog & Issue Desk</h3>
-          {books.map((b) => (
-            <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
-              <div><p className="font-semibold">{b.title}</p><p className="text-xs text-muted-foreground">ISBN {b.isbn} • {b.issuedTo ? `Issued to ${b.issuedTo}` : "In Shelf"}</p></div>
-              <div className="flex items-center gap-2">
-                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", b.fine > 0 ? "bg-destructive/10 text-destructive" : "bg-kpi-mint text-status-present")}>
-                  {b.fine > 0 ? `Fine ₹${b.fine}` : b.status}
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    if (b.status === "Issued") {
-                      returnLibraryBook(b.id);
-                      toast.success(`Returned "${b.title}"`);
-                    } else {
-                      const defaultStu = students[0];
-                      if (!defaultStu) return;
-                      issueLibraryBook(b.id, defaultStu.id, "16 Dec 2026");
-                      toast.success(`Issued "${b.title}" to ${defaultStu.name}`);
-                    }
-                  }}
-                >
-                  {b.status === "Issued" ? "Return" : "Issue"}
-                </Button>
+        <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold">Librarian Desk &amp; Book Approvals</h3>
+              <p className="text-xs text-muted-foreground">
+                Review student take/return requests or issue and return library catalog books
+              </p>
+            </div>
+            {pendingLibraryReviews.length > 0 && (
+              <span className="rounded-full bg-kpi-sky px-3 py-1 text-xs font-bold text-primary">
+                {pendingLibraryReviews.length} Under Review
+              </span>
+            )}
+          </div>
+          {sortedLibraryBooks.map((b) => (
+            <div
+              key={b.id}
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3.5 text-sm",
+                b.pendingAction ? "border-primary/40 bg-kpi-sky/25" : "border-border",
+              )}
+            >
+              <div className="space-y-0.5">
+                <p className="font-semibold">{b.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  ISBN {b.isbn} • {b.issuedTo ? `Issued to ${b.issuedTo} (Due ${b.dueDate})` : "In Shelf"}
+                </p>
+                {b.pendingAction && (
+                  <p className="text-xs font-semibold text-primary">
+                    {b.pendingAction === "take"
+                      ? `Request: Take Book by ${b.requestedBy} (Due ${b.requestedDueDate})`
+                      : `Request: Book Submitted by ${b.requestedBy}`}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {b.pendingAction ? (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        reviewLibraryBookRequest(b.id, "reject");
+                        toast.info(`Rejected ${b.pendingAction} request for "${b.title}"`);
+                      }}
+                    >
+                      Reject
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        const actionLabel = b.pendingAction === "take" ? "Take approved" : "Return accepted";
+                        reviewLibraryBookRequest(b.id, "accept");
+                        toast.success(`${actionLabel}: "${b.title}"`);
+                      }}
+                    >
+                      {b.pendingAction === "take" ? "Accept Take" : "Accept Return"}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-xs font-bold",
+                        b.fine > 0
+                          ? "bg-destructive/10 text-destructive"
+                          : b.status === "Issued"
+                            ? "bg-kpi-peach text-status-leave"
+                            : "bg-kpi-mint text-status-present",
+                      )}
+                    >
+                      {b.fine > 0 ? `Fine ₹${b.fine}` : b.status === "Issued" ? "Taken" : "Available"}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (b.status === "Issued") {
+                          returnLibraryBook(b.id);
+                          toast.success(`Marked "${b.title}" as Returned`);
+                        } else {
+                          const defaultStu = students[0];
+                          if (defaultStu) {
+                            issueLibraryBook(b.id, defaultStu.id, "18 Dec 2026");
+                            toast.success(`Issued "${b.title}" to ${defaultStu.name}`);
+                          } else {
+                            librarianUpdateBook(b.id, {
+                              status: "Issued",
+                              issuedTo: "Aditya Rao",
+                              dueDate: "18 Dec 2026",
+                              fine: 0,
+                            });
+                            toast.success(`Issued "${b.title}" to Aditya Rao`);
+                          }
+                        }
+                      }}
+                    >
+                      {b.status === "Issued" ? "Mark Returned" : "Issue Book"}
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           ))}

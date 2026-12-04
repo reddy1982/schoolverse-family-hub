@@ -42,7 +42,7 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "School Admin Portal – MERLINFLOW ERP" },
-      { name: "description", content: "Manage students, faculty, admissions, fees, bus routes, attendance, exams, circulars, and role permissions." },
+      { name: "description", content: "Manage students, faculty, admissions, fees, attendance, exams, circulars, and role permissions." },
       { property: "og:title", content: "School Admin Portal – MERLINFLOW ERP" },
       { property: "og:description", content: "Responsive Web & Mobile School Admin ERP." },
       { property: "og:type", content: "website" },
@@ -81,6 +81,7 @@ function AdminPortal() {
     staff,
     admissions,
     results,
+    libraryBooks,
     attendanceEditRequests,
     leaves,
     resolveAttendanceEditRequest,
@@ -100,6 +101,9 @@ function AdminPortal() {
   const pendingLeaves = (Array.isArray(leaves) ? leaves : []).filter(
     (l) => l.status === "Pending",
   );
+  const pendingLibReviews = (Array.isArray(libraryBooks) ? libraryBooks : []).filter((b) =>
+    Boolean(b.pendingAction),
+  ).length;
   const navItems: NavItem[] = NAV_ITEMS.map((item) => {
     if (item.id === "attendance" && pendingRequests.length > 0) {
       return { ...item, badge: pendingRequests.length };
@@ -107,9 +111,11 @@ function AdminPortal() {
     if (item.id === "payroll" && pendingLeaves.length > 0) {
       return { ...item, badge: pendingLeaves.length };
     }
+    if (item.id === "library" && pendingLibReviews > 0) {
+      return { ...item, badge: pendingLibReviews };
+    }
     return item;
   });
-
   const totalCollected = students.reduce((s, x) => s + x.feePaid, 0);
   const totalPending = students.reduce((s, x) => s + x.feePending, 0);
   const filteredStudents = students.filter(
@@ -130,7 +136,13 @@ function AdminPortal() {
     { id: "circ", label: "Circulars", icon: Megaphone, tone: "sky", onClick: () => setTab("circulars") },
     { id: "brand", label: "White-Label", icon: Palette, tone: "lavender", onClick: () => setTab("branding") },
     { id: "exp", label: "Accounts", icon: ReceiptText, tone: "peach", onClick: () => setTab("expenses") },
-    { id: "lib", label: "Library", icon: BookMarked, tone: "mint", onClick: () => setTab("library") },
+    {
+      id: "lib",
+      label: pendingLibReviews > 0 ? `Librarian (${pendingLibReviews})` : "Librarian Desk",
+      icon: BookMarked,
+      tone: "mint",
+      onClick: () => setTab("library"),
+    },
     { id: "inv", label: "Inventory", icon: Package, tone: "sky", onClick: () => setTab("inventory") },
     { id: "tc", label: "TC & Hall Tickets", icon: FileCheck2, tone: "lavender", onClick: () => setTab("tc") },
     { id: "cms", label: "Website CMS", icon: Globe, tone: "peach", onClick: () => setTab("cms") },
@@ -177,8 +189,8 @@ function AdminPortal() {
         <div className="space-y-5">
           <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
             <p className="text-xs font-medium text-brand-gold">Academic Year {school.academicYear} • {school.code}</p>
-            <h2 className="mt-0.5 font-display text-2xl font-bold">{school.name}</h2>
-            <p className="text-xs text-primary-foreground/80">Manage students, faculty, admissions, fees, transport, and circulars in one place.</p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold">School Admin</h2>
+            <p className="text-xs text-primary-foreground/80">Manage students, faculty, admissions, fees, and circulars in one place.</p>
           </div>
 
           {pendingRequests.length > 0 && (

@@ -17,6 +17,8 @@ interface AppShellProps {
   navItems: NavItem[];
   activeTab: string;
   onTabChange: (tabId: string) => void;
+  onOpenNotifications?: () => void;
+  notificationBadgeCount?: number;
   headerRight?: ReactNode;
   children: ReactNode;
 }
@@ -26,11 +28,14 @@ export function AppShell({
   navItems,
   activeTab,
   onTabChange,
+  onOpenNotifications,
+  notificationBadgeCount,
   headerRight,
   children,
 }: AppShellProps) {
-  const { school, session, logout, notices } = useErp();
+  const { school, logout, notices } = useErp();
   const navigate = useNavigate();
+  const badgeCount = notificationBadgeCount ?? notices.length;
 
   const handleLogout = () => {
     logout();
@@ -45,7 +50,9 @@ export function AppShell({
           <div className="flex items-center gap-3 px-2 pt-1">
             <SchoolCrest initials={school.shortName} size="md" />
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-bold tracking-wide">{school.shortName}</p>
+              <p className="truncate font-display text-sm font-bold tracking-wide">
+                {school.shortName}
+              </p>
               <p className="truncate text-xs text-sidebar-foreground/75">{portalLabel}</p>
             </div>
           </div>
@@ -84,7 +91,9 @@ export function AppShell({
         <div className="space-y-3 border-t border-sidebar-border pt-4">
           <div className="px-2">
             <p className="truncate text-xs font-semibold text-sidebar-foreground">{school.name}</p>
-            <p className="text-[11px] text-sidebar-foreground/70">Code: {school.code} • AY {school.academicYear}</p>
+            <p className="text-[11px] text-sidebar-foreground/70">
+              Code: {school.code} • AY {school.academicYear}
+            </p>
           </div>
           <button
             type="button"
@@ -98,30 +107,34 @@ export function AppShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-col pb-20 lg:pb-8">
-        <header className="sticky top-0 z-30 bg-primary text-primary-foreground shadow-sm lg:bg-surface lg:text-foreground lg:border-b lg:border-border">
-          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:px-6">
-            <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-col pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+        <header className="sticky top-0 z-30 bg-primary pt-[env(safe-area-inset-top,0px)] text-primary-foreground shadow-sm lg:border-b lg:border-border lg:bg-surface lg:text-foreground">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 lg:px-6">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <SchoolCrest initials={school.shortName} size="sm" className="lg:hidden" />
-              <div className="min-w-0">
-                <h1 className="truncate font-display text-base font-bold lg:text-lg">{school.name}</h1>
-                <p className="truncate text-xs text-primary-foreground/80 lg:text-muted-foreground">
-                  {portalLabel} • {session?.userName ?? "Guest"}
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-[15px] font-bold leading-tight sm:text-base lg:text-lg">
+                  {school.name}
+                </h1>
+                <p className="truncate text-xs leading-snug text-primary-foreground/85 lg:text-muted-foreground">
+                  {portalLabel}
                 </p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {headerRight}
+              {headerRight && <div className="hidden lg:flex lg:items-center">{headerRight}</div>}
               <button
                 type="button"
-                onClick={() => onTabChange("alerts")}
+                onClick={() =>
+                  onOpenNotifications ? onOpenNotifications() : onTabChange("alerts")
+                }
                 aria-label="Notifications"
                 className="relative grid min-h-11 min-w-11 place-items-center rounded-full bg-primary-foreground/12 text-primary-foreground hover:bg-primary-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold lg:bg-secondary lg:text-foreground lg:hover:bg-accent"
               >
                 <Bell className="h-4 w-4" />
-                {notices.length > 0 && (
+                {badgeCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
-                    {notices.length}
+                    {badgeCount}
                   </span>
                 )}
               </button>
@@ -137,6 +150,11 @@ export function AppShell({
               </button>
             </div>
           </div>
+          {headerRight && (
+            <div className="border-t border-primary-foreground/12 px-4 py-2 lg:hidden">
+              {headerRight}
+            </div>
+          )}
         </header>
 
         <main key={activeTab} className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-hidden px-3.5 py-4 sm:px-4 lg:px-6 lg:py-6 animate-fade-up">
@@ -162,7 +180,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md px-2 py-1.5 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))] backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
           {navItems.slice(0, 5).map((item) => {
@@ -175,14 +193,14 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTabChange(item.id)}
                 className={cn(
-                  "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[10px] tracking-tight font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground",
                 )}
               >
                 <Icon className="h-4 w-4" />
-                <span className="truncate">{item.label}</span>
+                <span className="w-full truncate text-center">{item.label}</span>
                 {item.badge && item.badge > 0 ? (
-                  <span className="absolute right-2 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                  <span className="absolute right-1.5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
                     {item.badge}
                   </span>
                 ) : null}

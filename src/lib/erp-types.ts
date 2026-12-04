@@ -3,7 +3,12 @@ export type SchoolThemeId = "merlin" | "oakridge" | "sunrise";
 export type AttendanceStatus = "present" | "absent" | "leave";
 export type AttendanceSession = "AM" | "PM";
 export type AttendanceTerm = "Term I" | "Term II";
+export type StudentAttendanceTerm = "Term 1" | "Term 2";
+export type AnyAttendanceTerm = AttendanceTerm | StudentAttendanceTerm;
 export type FaAssessment = "FA 1" | "FA 2" | "FA 3" | "FA 4";
+export type ExamCode = "FA1" | "FA2" | "FA3" | "FA4" | "SA1" | "SA2";
+export type ExamCategory = "Formative" | "Summative";
+export type HomeworkReviewStatus = "pending" | "in_review" | "done";
 
 export interface FaMarkEntry {
   id: string;
@@ -43,10 +48,17 @@ export interface StudentProfile {
   name: string;
   className: string;
   rollNo: number;
+  email?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  house?: string;
+  address?: string;
   parentName: string;
   parentPhone: string;
+  guardianEmail?: string;
   bloodGroup: string;
   busRouteId: string;
+  busStop?: string;
   attendancePct: number;
   feePaid: number;
   feePending: number;
@@ -57,7 +69,7 @@ export interface DailyAttendanceEntry {
   id: string;
   studentId: string;
   date: string;
-  term?: AttendanceTerm;
+  term?: AnyAttendanceTerm;
   am: AttendanceStatus;
   pm: AttendanceStatus;
 }
@@ -153,6 +165,7 @@ export interface HomeworkItem {
   dueDate: string;
   assignedBy: string;
   completed: boolean;
+  reviewStatus: HomeworkReviewStatus;
 }
 
 export type SubmissionReviewStatus = "pending" | "approved" | "rejected";
@@ -188,7 +201,11 @@ export interface SubjectMark {
 export interface ExamResult {
   id: string;
   studentId: string;
+  examCode: ExamCode;
+  category: ExamCategory;
+  termGroup: StudentAttendanceTerm;
   term: string;
+  examDate: string;
   published: boolean;
   subjects: SubjectMark[];
 }
@@ -204,6 +221,8 @@ export interface TimetableSlot {
   tone: "sky" | "lavender" | "mint" | "peach";
 }
 
+export type NoticePriority = "High" | "Medium" | "Low";
+
 export interface NoticeItem {
   id: string;
   title: string;
@@ -214,7 +233,7 @@ export interface NoticeItem {
   className?: string;
   publishedBy?: string;
   senderRole?: "Admin" | "Class Teacher";
-  priority?: "Normal" | "Important";
+  priority: NoticePriority;
 }
 
 export type BehaviorRating = 1 | 2 | 3 | 4 | 5;

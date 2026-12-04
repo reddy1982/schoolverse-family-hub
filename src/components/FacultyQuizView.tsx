@@ -41,7 +41,7 @@ export function FacultyQuizView() {
   const {
     students,
     quizzes: rawQuizzes,
-    quizAttempts: rawQuizAttempts,
+    facultyQuizAttempts: rawQuizAttempts,
     facultyAccess,
     createQuiz,
   } = useErp();

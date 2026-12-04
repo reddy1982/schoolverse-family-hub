@@ -68,7 +68,6 @@ export function FacultyMoreServices({
 }) {
   const { facultyAccess } = useErp();
   const isClassTeacher = Boolean(facultyAccess.isClassTeacher && facultyAccess.classTeacherOf);
-
   const [localActive, setLocalActive] = useState<FacultyServiceId>(activeService);
   useEffect(() => {
     setLocalActive(activeService);
@@ -78,6 +77,7 @@ export function FacultyMoreServices({
     setLocalActive(id);
     onServiceChange?.(id);
   };
+
 
   const services: { id: FacultyServiceId; label: string; icon: typeof BookOpenCheck }[] = [
     { id: "syllabus", label: "Lesson Planner", icon: BookOpenCheck },
@@ -102,6 +102,7 @@ export function FacultyMoreServices({
     { id: "help", label: "Help & Support", icon: LifeBuoy },
     { id: "settings", label: "Settings", icon: Settings },
   ];
+
 
   return (
     <div className="space-y-4">

@@ -4,6 +4,7 @@ interface AttendanceRingProps {
   absent: number;
   leave: number;
   subtitle?: string;
+  tone?: "present" | "warning" | "absent";
 }
 
 export function AttendanceRing({
@@ -12,11 +13,18 @@ export function AttendanceRing({
   absent,
   leave,
   subtitle = "Overall Attendance",
+  tone = "present",
 }: AttendanceRingProps) {
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, percentage));
   const offset = circumference - (clamped / 100) * circumference;
+  const strokeColor =
+    tone === "absent"
+      ? "var(--status-absent)"
+      : tone === "warning"
+        ? "var(--status-leave)"
+        : "var(--status-present)";
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -28,7 +36,7 @@ export function AttendanceRing({
             cy="64"
             r={radius}
             fill="none"
-            stroke="var(--status-present)"
+            stroke={strokeColor}
             strokeWidth="11"
             strokeLinecap="round"
             strokeDasharray={circumference}

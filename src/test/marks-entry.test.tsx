@@ -174,7 +174,11 @@ describe("Marks Entry & Excel auto-fill", () => {
         ?.click();
     });
 
-    const savedState = JSON.parse(window.localStorage.getItem("merlinflow_erp_v1") ?? "{}");
+    const savedState = JSON.parse(
+      window.localStorage.getItem("merlinflow_erp_v17") ??
+        window.localStorage.getItem("merlinflow_erp_v1") ??
+        "{}",
+    );
     const savedFa4 = (savedState.faMarks as Array<{ id: string; marks: number }>).find(
       (m) => m.id === "stu-1__Science__Term II__FA 4",
     );
