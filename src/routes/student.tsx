@@ -21,8 +21,10 @@ import {
   Home,
   IdCard,
   MessageCircleQuestion,
+  MessageSquare,
   Paperclip,
   Settings,
+  ShieldAlert,
   Sparkles,
   Upload,
   UserRound,
@@ -31,8 +33,10 @@ import { toast } from "sonner";
 import { AppShell, type NavItem } from "@/components/AppShell";
 import { ServiceIconGrid, type ServiceIconItem } from "@/components/ServiceIconGrid";
 import { StudentAnalyticsView } from "@/components/StudentAnalyticsView";
+import { StudentBehaviorView } from "@/components/StudentBehaviorView";
 import { StudentDashboardCards } from "@/components/StudentDashboardCards";
 import { StudentAttendanceView, StudentBusView, StudentFeesView } from "@/components/StudentViews";
+import { StudentParentChatView } from "@/components/StudentParentChatView";
 import { StudentReportCardsView } from "@/components/StudentReportCardsView";
 import { StudentMoreServices, type StudentServiceId } from "@/components/StudentMoreServices";
 import { StudentNotificationsView } from "@/components/StudentNotificationsView";
@@ -73,6 +77,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: "bus", label: "Live Bus", icon: Bus },
   { id: "fees", label: "Fees & Receipts", icon: CreditCard },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
+  { id: "chat", label: "Parent Chat", icon: MessageSquare },
+  { id: "behavior", label: "Behaviour Logs", icon: ShieldAlert },
   { id: "alerts", label: "Notices", icon: Bell },
 ];
 
@@ -102,6 +108,8 @@ const SERVICE_TITLES: Record<StudentServiceId, string> = {
   leave: "Leave Request",
   library: "Notes & Library",
   doubts: "Doubt Desk",
+  chat: "Parent Chat",
+  behavior: "Behaviour Logs",
   quiz: "Practice Quiz",
   hallticket: "Hall Tickets",
   receipts: "Online Receipts",
@@ -124,6 +132,8 @@ function StudentPortal() {
     timetable,
     notices,
     notifications,
+    messages,
+    behavior,
   } = useErp();
   const [tab, setTab] = useState("home");
   const [profileSub, setProfileSub] = useState<"profile" | "settings">("profile");
@@ -179,6 +189,17 @@ function StudentPortal() {
   const inReviewHw = childHomework.filter((h) => h.reviewStatus === "in_review").length;
   const childResults = results.filter((r) => r.studentId === activeChild.id);
   const childFaMarks = faMarks.filter((m) => m.studentId === activeChild.id);
+  const childChatThread = messages.find(
+    (m) =>
+      m.studentId === activeChild.id ||
+      (m.studentName === activeChild.name && m.className === activeChild.className),
+  );
+  const childChatCount = childChatThread?.messages.length ?? 0;
+  const childBehaviorLogs = behavior.filter(
+    (b) =>
+      b.studentId === activeChild.id ||
+      (b.studentName === activeChild.name && b.className === activeChild.className),
+  );
   const latestResult = childResults.at(-1) ?? results[0]!;
   const totalMarks = latestResult.subjects.reduce((sum, s) => sum + s.marks, 0);
   const maxMarks = latestResult.subjects.reduce((sum, s) => sum + s.maxMarks, 0);
@@ -187,6 +208,8 @@ function StudentPortal() {
 
   const homeServices: ServiceIconItem[] = [
     { id: "att", label: "AM/PM Attendance", icon: CalendarCheck, tone: "mint", onClick: () => setTab("attendance") },
+    { id: "chat", label: "Parent Chat", icon: MessageSquare, tone: "mint", onClick: () => openMore("chat") },
+    { id: "behavior", label: "Behaviour Logs", icon: ShieldAlert, tone: "peach", onClick: () => openMore("behavior") },
     { id: "bus", label: "Live Bus GPS", icon: Bus, tone: "sky", onClick: () => setTab("bus") },
     { id: "fees", label: "Fees & Receipts", icon: CreditCard, tone: "peach", onClick: () => setTab("fees") },
     { id: "assignments", label: "Assignments", icon: ClipboardList, tone: "lavender", onClick: () => openMore("assignments") },
@@ -327,6 +350,38 @@ function StudentPortal() {
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 Term II &bull; Grade {overallGrade} &rarr;
               </p>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => openMore("chat")}
+              className="rounded-2xl border border-border bg-surface p-3.5 text-left transition-colors hover:border-primary/40"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-xs font-semibold text-muted-foreground">Parent Chat</p>
+                <MessageSquare className="h-4 w-4 shrink-0 text-status-present" />
+              </div>
+              <p className="mt-1 font-display text-lg font-extrabold text-foreground">
+                {childChatCount} {childChatCount === 1 ? "Msg" : "Msgs"}
+              </p>
+              <p className="mt-0.5 text-[11px] text-primary font-semibold">Chat with teacher &rarr;</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openMore("behavior")}
+              className="rounded-2xl border border-border bg-surface p-3.5 text-left transition-colors hover:border-primary/40"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-xs font-semibold text-muted-foreground">Behaviour Logs</p>
+                <ShieldAlert className="h-4 w-4 shrink-0 text-status-leave" />
+              </div>
+              <p className="mt-1 font-display text-lg font-extrabold text-foreground">
+                {childBehaviorLogs.length} {childBehaviorLogs.length === 1 ? "Log" : "Logs"}
+              </p>
+              <p className="mt-0.5 text-[11px] text-primary font-semibold">View ratings &rarr;</p>
             </button>
           </div>
 
@@ -723,7 +778,12 @@ function StudentPortal() {
             </button>
             <h2 className="font-display text-base font-bold">{SERVICE_TITLES[moreSvc]}</h2>
           </div>
-          <StudentMoreServices student={activeChild} activeService={moreSvc} hideTabs />
+          <StudentMoreServices
+            student={activeChild}
+            activeService={moreSvc}
+            onServiceChange={setMoreSvc}
+            hideTabs
+          />
         </div>
       )}
 
@@ -838,6 +898,38 @@ function StudentPortal() {
             onOpenDoubts={() => openMore("doubts")}
             onOpenReports={() => setTab("results")}
           />
+        </div>
+      )}
+
+      {tab === "chat" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setTab("home")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
+            </button>
+            <h2 className="font-display text-base font-bold">Parent Chat</h2>
+          </div>
+          <StudentParentChatView student={activeChild} />
+        </div>
+      )}
+
+      {tab === "behavior" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setTab("home")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
+            </button>
+            <h2 className="font-display text-base font-bold">Behaviour Logs</h2>
+          </div>
+          <StudentBehaviorView student={activeChild} />
         </div>
       )}
 

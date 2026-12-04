@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  ExternalLink,
   FileCheck2,
   GraduationCap,
   Send,
@@ -40,9 +41,13 @@ export function StudentDashboardCards({
   onOpenResults,
   onOpenHallTicket,
 }: StudentDashboardCardsProps) {
-  const { assignments, materials, quizAttempts } = useErp();
+  const { assignments, materials, onlineClasses, quizAttempts, quizzes } = useErp();
 
   const classAssignments = assignments.filter((a) => a.className === student.className);
+  const classQuizzes = (Array.isArray(quizzes) ? quizzes : []).filter(
+    (q) => q.className.trim().toLowerCase() === student.className.trim().toLowerCase(),
+  );
+  const latestAssignedQuiz = classQuizzes[0];
   const pendingCount = classAssignments.filter((a) => a.status === "Pending").length;
   const submittedCount = classAssignments.filter((a) => a.status === "Submitted").length;
   const gradedCount = classAssignments.filter((a) => a.status === "Graded").length;
@@ -58,7 +63,12 @@ export function StudentDashboardCards({
   const studentQuizzesCount = quizAttempts.filter((a) => a.studentId === student.id).length;
 
   const nextExam = EXAM_SCHEDULE[0]!;
-  const upcomingLive = ONLINE_CLASSES[0];
+  const allLiveClasses =
+    Array.isArray(onlineClasses) && onlineClasses.length > 0 ? onlineClasses : ONLINE_CLASSES;
+  const upcomingLive =
+    allLiveClasses.find((o) => o.className === student.className && o.status !== "Completed") ??
+    allLiveClasses.find((o) => o.status !== "Completed") ??
+    allLiveClasses[0];
 
   return (
     <div className="min-w-0 space-y-4">
@@ -149,7 +159,9 @@ export function StudentDashboardCards({
                 <h3 className="truncate font-display text-base font-bold">LMS &amp; E-Learning</h3>
                 <p className="truncate text-[11px] text-muted-foreground">
                   {lmsCompletionPct}% Syllabus &bull; {materials.length} Resources &bull;{" "}
-                  {studentQuizzesCount} Quizzes
+                  {classQuizzes.length > 0
+                    ? `${classQuizzes.length} Assigned Quizzes`
+                    : `${studentQuizzesCount} Quizzes`}
                 </p>
               </div>
             </div>
@@ -166,21 +178,27 @@ export function StudentDashboardCards({
             <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/70 p-2.5">
               <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-indigo-700">
-                  <Video className="h-3 w-3" /> Live Class &bull; {upcomingLive.platform}
+                  <Video className="h-3 w-3" />{" "}
+                  {upcomingLive.status === "Live" ? "Live Now" : "Live Class"} &bull;{" "}
+                  {upcomingLive.platform}
                 </span>
                 <p className="truncate text-xs font-bold text-indigo-950">{upcomingLive.title}</p>
-                <p className="text-[11px] text-indigo-700">{upcomingLive.time}</p>
+                <p className="truncate text-[11px] text-indigo-700">
+                  {upcomingLive.subject} &bull; {upcomingLive.time}
+                </p>
               </div>
-              <Button
-                type="button"
-                size="sm"
+              <a
+                href={upcomingLive.link}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() =>
-                  toast.info(`Joining ${upcomingLive.platform}: ${upcomingLive.title}`)
+                  toast.info(`Opening ${upcomingLive.platform}: ${upcomingLive.title}`)
                 }
-                className="min-h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-bold"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Join
-              </Button>
+                Join {upcomingLive.platform === "Google Meet" ? "Meet" : "Zoom"}
+                <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
           )}
 
@@ -205,6 +223,24 @@ export function StudentDashboardCards({
               );
             })}
           </div>
+
+          {latestAssignedQuiz && (
+            <button
+              type="button"
+              onClick={onOpenQuiz}
+              className="flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2 text-left transition-colors hover:border-violet-300"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-violet-700">
+                  <Sparkles className="h-3 w-3" /> Latest Quiz &bull; {latestAssignedQuiz.subject}
+                </span>
+                <p className="truncate text-xs font-bold text-violet-950">
+                  {latestAssignedQuiz.title}
+                </p>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-violet-700" />
+            </button>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <Button
